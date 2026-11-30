@@ -67,4 +67,17 @@ lake env sh -eu -c '
             { echo "Unexpected axiom report for $target" >&2; exit 1; }
     done
     echo "Verified all five comparison and graph-family axiom reports."
+    for module in PublishedCoNPProofSystems CoNPRoutes ProofSystemCompiler CubicResearchRoute; do
+        echo "Checking $module"
+        lean -DwarningAsError=true -o "$1/$module.olean" "$module.lean" > "$1/$module.log" 2>&1 ||
+            { cat "$1/$module.log"; exit 1; }
+        cat "$1/$module.log"
+    done
+    for target in CoNPRoutes.p_ne_NP_of_NP_ne_coNP ProofSystemCompiler.compiler ProofSystemCompiler.separations_of_H2 CubicResearchRoute.separations_of_hard_generators; do
+        module=${target%%.*}
+        expected=$(printf "\047%s\047 depends on axioms: [propext, Classical.choice, Quot.sound]" "$target")
+        grep -Fx "$expected" "$1/$module.log" >/dev/null ||
+            { echo "Unexpected axiom report for $target" >&2; exit 1; }
+    done
+    echo "Verified all four catalogue-route axiom reports."
 ' check "$build" "$package"

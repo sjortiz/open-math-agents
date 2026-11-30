@@ -6,7 +6,7 @@ Run the full check against a built checkout of [Formal Conjectures at commit 909
 
 ```sh
 lake exe cache get
-lake build FormalConjectures.Wikipedia.BergeFulkersonConjecture FormalConjecturesForMathlib.Computability.Complexity
+lake build FormalConjectures.Millennium.PvsNP FormalConjectures.Wikipedia.BergeFulkersonConjecture FormalConjecturesForMathlib.Computability.Complexity
 ```
 
 Then run this from the package directory.
@@ -28,3 +28,10 @@ CubicEasyFamily.lean constructs arbitrarily long accepted words by taking a ten-
 - The generic FinTM2 combinators come from the [pinned public square-root-sum proof](https://github.com/lefttosolve2/open-math-agents/blob/e708192ed7a670a5a362942a33eaa3a03a850bab/proofs/PolyTime.isPolyTime_squareRootSumTwoSided.R1.H4.lean). The SHA-256 of the public source is `6ff710bfefe55ea6ddffb34bbc4e71457c6ee8c2e50ca18d53e0e247ab702fa5`. The bundled generic prefix runs from original lines 10–4108. Its header documents the import replacements and ten exported encoding lemmas. It is byte-for-byte the local PNPResearch/PolyTimePrimitives.lean adaptation, SHA-256 `1e812257637cf364d24899a064ad95d5e0b167bab50645581ea30a3887390e6e`. The public project's Apache license and NOTICE are included.
 - VerifierEncodingFacts.lean contains natural-number encoding length and equality lemmas from the local PNPResearch SubsetSumCertificates and TypedSubsetSumVerifier modules, and polynomial evaluation from ProofSystemCompiler.lean. The bundled RawDelimiterSemantics and RawDelimiterParser modules are verbatim from the attributed PNPResearch evidence; the former supplies the Boolean-list encoding length. CubicWitnessEnumeration imports the existing mask decoder in CubicHardFamilies, which also supplies the canonical proof-system definitions.
 - CubicProofLanguage.lean retains the definitions and proofs through `accepts_encode_iff` from the local cubic graph language. Its direct imports replace dependencies on downstream G52 and proof-system results. The certificate and scan use the same language, layout and complement predicate as the canonical sources. CubicVerifierMachine.lean imports VerifierEncodingFacts in place of two broader dependencies.
+
+
+## Conditional route to the catalogue separations
+
+`CubicResearchRoute.separations_of_hard_generators` proves both NP ≠ coNP and P ≠ NP if every proof system for the fixed cubic graph language admits a polynomial-time generator beating its proof lengths against every polynomial. The verifier establishes coNP membership, and the ten-vertex bridge graph establishes nonemptiness. The hard-generator premise remains open. The full checker builds the route from source and audits its axioms.
+
+`PublishedCoNPProofSystems.lean` reproduces @davegoldblatt’s proposed reduction from PR #113373 at commit `02fd20a24b5eafb1490f22022a157f03af0621dd`. The local compiler establishes its H1 and uses polynomial evaluation already provided by VerifierEncodingFacts. CoNPRoutes supplies the implication from NP ≠ coNP to P ≠ NP. [Pinned reduction source](https://github.com/davegoldblatt/open-math-agents/blob/02fd20a24b5eafb1490f22022a157f03af0621dd/reductions/ComplexityTheory.NP_ne_coNP.R1.lean) · [Proposed LeftToSolve reduction](https://github.com/lefttosolve2/open-math-agents/pull/113373)
