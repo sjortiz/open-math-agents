@@ -3,6 +3,7 @@ import Mathlib
 import Mathlib.Combinatorics.SimpleGraph.LineGraph
 import FormalConjectures.Wikipedia.BergeFulkersonConjecture
 import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-! Check the two-edge deletion certificate for the published 52-vertex graph.
 
@@ -12,7 +13,7 @@ https://lefttosolve.com/p/PetersenColoringConjecture.petersen_coloring_conjectur
 The three-edge-coloring implication, matching cover, and two-edge deletion certificate are the
 subsequent balanced clustering research. The final declarations are in namespace G52EdgeDeletion. -/
 
-/-!
+/-
 # A 52-vertex counterexample to the Petersen coloring conjecture
 
 Constructs the 52-vertex cubic bridgeless counterexample of Goedgebeur et al.
@@ -325,7 +326,7 @@ theorem OMA.disproof : ¬ (type_of% @PetersenColoringConjecture.petersen_colorin
       paint_comm φ (up k 5) (up (k + 1) 0), paint_comm φ (lo k 3) (lo (k + 1) 6)] using f_mem ht hb hg
   exact no_ring (cf 0) (cf 1) (cf 2)
 
-/-! A proper three-edge coloring of a cubic graph gives a Petersen coloring. -/
+/- A proper three-edge coloring of a cubic graph gives a Petersen coloring. -/
 
 namespace ThreeColorsToPetersen
 
@@ -374,7 +375,7 @@ theorem exists_petersen_coloring {V : Type*} [Fintype V] [DecidableEq V]
 
 end ThreeColorsToPetersen
 
-/-! # A six-perfect-matching double cover on the published 52-vertex graph
+/- # A six-perfect-matching double cover on the published 52-vertex graph
 
 `PublishedPetersen` is the unchanged source from LeftToSolve proof #5994,
 credited to @AkiRA-COM-FP. The verifier loads that source under a stable local
@@ -477,7 +478,7 @@ theorem no_petersen_coloring : ¬ ∃ φ, PetersenColoringConjecture.IsPetersenC
 
 end LeftToSolveG52
 
-/-! A finite two-edge deletion certificate for the published G52 graph.
+/- A finite two-edge deletion certificate for the published G52 graph.
 
 The lower bound of two follows mathematically from parity. If deletion of
 one edge allowed a proper three-edge coloring, any color would be missing
@@ -549,6 +550,182 @@ theorem remainder_colorable : remainder.lineGraph.Colorable 3 := by
 theorem published_graph_not_colorable : ¬ G52.lineGraph.Colorable 3 :=
   fun colored => LeftToSolveG52.no_petersen_coloring
     (ThreeColorsToPetersen.exists_petersen_coloring G52 cubic colored)
+
+/-- At a fixed vertex, the colors seen on its incident edges are distinct. -/
+private theorem local_color_injective {α : Type} (G : SimpleGraph α)
+    (color : G.lineGraph.Coloring (Fin 3)) (u v w : α)
+    (hv : G.Adj u v) (hw : G.Adj u w)
+    (same : color ⟨s(u,v), hv⟩ = color ⟨s(u,w), hw⟩) : v = w := by
+  by_contra hne
+  apply color.valid (lineGraph_adj_iff_exists.mpr ⟨?_, u,
+    Sym2.mem_mk_left _ _, Sym2.mem_mk_left _ _⟩) same
+  intro eq
+  have hp := congrArg Subtype.val eq
+  rw [Sym2.eq_iff] at hp
+  rcases hp with ⟨_, h⟩ | ⟨rfl, rfl⟩
+  · exact hne h
+  · exact hne rfl
+
+/-- A proper three-edge coloring of a finite even-order cubic graph
+after deleting one edge extends to the original graph. -/
+theorem colorable_of_delete_single {α : Type} [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) [DecidableRel G.Adj] (hcubic : ∀ v, G.degree v = 3)
+    (heven : Even (Fintype.card α)) (a b : α) (hab : G.Adj a b)
+    (hc : (G.deleteEdges {s(a,b)}).lineGraph.Colorable 3) :
+    G.lineGraph.Colorable 3 := by
+  classical
+  let H := G.deleteEdges {s(a,b)}
+  obtain ⟨color⟩ := hc
+  let paint (v w : α) : Fin 3 := if hv : H.Adj v w then color ⟨s(v,w), hv⟩ else 0
+  let seen (v : α) : Finset (Fin 3) := (H.neighborFinset v).image (paint v)
+  have hpaint (v w : α) (hv : H.Adj v w) : paint v w = color ⟨s(v,w), hv⟩ :=
+    dif_pos hv
+  have hsym (v w : α) (hv : H.Adj v w) : paint v w = paint w v := by
+    rw [hpaint v w hv, hpaint w v hv.symm]
+    exact congrArg color (Subtype.ext Sym2.eq_swap)
+  have hinj (v : α) : Set.InjOn (paint v) (H.neighborFinset v : Set α) := by
+    intro x hx y hy hxy
+    have hx' : H.Adj v x := (H.mem_neighborFinset v x).mp hx
+    have hy' : H.Adj v y := (H.mem_neighborFinset v y).mp hy
+    exact local_color_injective H color v x y hx' hy'
+      (by simpa only [hpaint v x hx', hpaint v y hy'] using hxy)
+  have hseen (v : α) : (seen v).card = (H.neighborFinset v).card :=
+    Finset.card_image_of_injOn (hinj v)
+  have hne : a ≠ b := hab.ne
+  have hA : H.neighborFinset a = (G.neighborFinset a).erase b := by
+    ext x
+    simp [H, hne, and_comm]
+  have hOther (v : α) (hva : v ≠ a) (hvb : v ≠ b) :
+      H.neighborFinset v = G.neighborFinset v := by
+    ext x
+    simp [H, hva, hvb]
+  have hmissing : (seen a).card < (Finset.univ : Finset (Fin 3)).card := by
+    rw [hseen, hA, Finset.card_erase_of_mem ((G.mem_neighborFinset a b).mpr hab),
+      card_neighborFinset_eq_degree, hcubic a]
+    decide
+  obtain ⟨c, _, hca⟩ := Finset.exists_mem_notMem_of_card_lt_card hmissing
+  have hfull (v : α) (hva : v ≠ a) (hvb : v ≠ b) : c ∈ seen v := by
+    have hs : seen v = Finset.univ := by
+      apply Finset.eq_univ_of_card
+      rw [hseen, hOther v hva hvb, card_neighborFinset_eq_degree, hcubic v]
+      rfl
+    rw [hs]
+    exact Finset.mem_univ c
+  let M : SimpleGraph α := {
+    Adj v w := H.Adj v w ∧ paint v w = c
+    symm := ⟨fun v w h => ⟨h.1.symm, (hsym v w h.1).symm.trans h.2⟩⟩
+    loopless := ⟨fun v h => H.loopless.irrefl v h.1⟩ }
+  have hmdeg (v : α) : M.degree v = if c ∈ seen v then 1 else 0 := by
+    rw [← card_neighborFinset_eq_degree]
+    split_ifs with hm
+    · obtain ⟨w, hw, hcolor⟩ := Finset.mem_image.mp hm
+      apply Finset.card_eq_one_iff_existsUnique.mpr
+      refine ⟨w, (M.mem_neighborFinset v w).mpr ⟨(H.mem_neighborFinset v w).mp hw, hcolor⟩,
+        ?_⟩
+      intro z hz
+      have hz' : H.Adj v z ∧ paint v z = c := (M.mem_neighborFinset v z).mp hz
+      exact hinj v ((H.mem_neighborFinset v z).mpr hz'.1) hw (hz'.2.trans hcolor.symm)
+    · apply Finset.card_eq_zero.mpr
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro w hw
+      have hw' : H.Adj v w ∧ paint v w = c := (M.mem_neighborFinset v w).mp hw
+      exact hm (Finset.mem_image.mpr ⟨w, (H.mem_neighborFinset v w).mpr hw'.1, hw'.2⟩)
+  have hcb : c ∉ seen b := by
+    intro hcb
+    have filter_eq : (Finset.univ.filter fun v => Odd (M.degree v)) = Finset.univ.erase a := by
+      ext v
+      rw [Finset.mem_filter, Finset.mem_erase, hmdeg]
+      simp only [Finset.mem_univ, true_and, and_true]
+      by_cases hva : v = a
+      · subst v
+        simp [hca]
+      · by_cases hvb : v = b
+        · subst v
+          simp [hcb, hva]
+        · simp [hfull v hva hvb, hva]
+    have hodd := M.even_card_odd_degree_vertices
+    rw [filter_eq, Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ] at hodd
+    have hn : 0 < Fintype.card α := Fintype.card_pos_iff.mpr ⟨a⟩
+    obtain ⟨i, hi⟩ := heven
+    obtain ⟨j, hj⟩ := hodd
+    omega
+  let liftColor (e : G.edgeSet) : Fin 3 :=
+    if he : e.val = s(a,b) then c else color ⟨e.val, by
+      simp only [edgeSet_deleteEdges, Set.mem_sdiff, Set.mem_singleton_iff]
+      exact ⟨e.property, he⟩⟩
+  have no_seen (v : α) (hv : v ∈ s(a,b)) : c ∉ seen v := by
+    rcases Sym2.mem_iff.mp hv with rfl | rfl
+    · exact hca
+    · exact hcb
+  have color_seen (e : H.edgeSet) (v : α) (hv : v ∈ e.val) :
+      color e ∈ seen v := by
+    obtain ⟨w, heq⟩ := Sym2.mem_iff_exists.mp hv
+    have hw : H.Adj v w := by simpa [heq] using e.property
+    apply Finset.mem_image.mpr
+    exact ⟨w, (H.mem_neighborFinset v w).mpr hw,
+      (hpaint v w hw).trans (congrArg color (Subtype.ext heq.symm))⟩
+  refine ⟨⟨liftColor, ?_⟩⟩
+  intro e f heq hf
+  obtain ⟨hef, v, hev, hfv⟩ := lineGraph_adj_iff_exists.mp heq
+  by_cases hed : e.val = s(a,b) <;> by_cases hfd : f.val = s(a,b)
+  · exact hef (Subtype.ext (hed.trans hfd.symm))
+  · simp only [liftColor, dif_pos hed, dif_neg hfd] at hf
+    apply no_seen v (hed ▸ hev)
+    rw [hf]
+    exact color_seen _ v hfv
+  · simp only [liftColor, dif_neg hed, dif_pos hfd] at hf
+    apply no_seen v (hfd ▸ hfv)
+    rw [← hf]
+    exact color_seen _ v hev
+  · simp only [liftColor, dif_neg hed, dif_neg hfd] at hf
+    exact color.valid (lineGraph_adj_iff_exists.mpr ⟨
+      fun h => hef (Subtype.ext (congrArg (fun edge : H.edgeSet => edge.val) h)), v, hev, hfv⟩) hf
+
+theorem no_single_edge_deletion (e : Sym2 V) :
+    ¬ (G52.deleteEdges {e}).lineGraph.Colorable 3 := by
+  induction e using Sym2.ind with
+  | h a b =>
+      intro hc
+      by_cases hab : G52.Adj a b
+      · exact published_graph_not_colorable
+          (colorable_of_delete_single G52 cubic (by decide) a b hab hc)
+      · have hgraph : G52.deleteEdges {s(a,b)} = G52 := by
+          ext v w
+          simp only [deleteEdges_adj, Set.mem_singleton_iff, Sym2.eq_iff]
+          constructor
+          · exact And.left
+          · intro hvw
+            refine ⟨hvw, ?_⟩
+            rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+            · exact hab hvw
+            · exact hab hvw.symm
+        exact published_graph_not_colorable (hgraph ▸ hc)
+
+/-- The minimum size of a finite edge set whose deletion makes G52
+three-edge-colorable is two. -/
+theorem minimum_deletion_is_two :
+    (∃ edges : Finset (Sym2 V), edges.card = 2 ∧
+      (∀ e ∈ edges, e ∈ G52.edgeSet) ∧
+      (G52.deleteEdges (edges : Set (Sym2 V))).lineGraph.Colorable 3) ∧
+    ∀ edges : Finset (Sym2 V), (G52.deleteEdges (edges : Set (Sym2 V))).lineGraph.Colorable 3 →
+      2 ≤ edges.card := by
+  refine ⟨⟨deleted, deleted_count, deleted_are_edges, remainder_colorable⟩, ?_⟩
+  intro edges hc
+  by_contra hn
+  have hsmall : edges.card = 0 ∨ edges.card = 1 := by omega
+  rcases hsmall with hzero | hone
+  · have he := Finset.card_eq_zero.mp hzero
+    subst edges
+    rw [show ((∅ : Finset (Sym2 V)) : Set (Sym2 V)) = ∅ from Finset.coe_empty,
+      deleteEdges_empty] at hc
+    exact published_graph_not_colorable hc
+  · obtain ⟨e, rfl⟩ := Finset.card_eq_one.mp hone
+    rw [Finset.coe_singleton] at hc
+    exact no_single_edge_deletion e hc
+
+#print axioms colorable_of_delete_single
+#print axioms no_single_edge_deletion
+#print axioms minimum_deletion_is_two
 
 #print axioms labels_length
 #print axioms deleted_count

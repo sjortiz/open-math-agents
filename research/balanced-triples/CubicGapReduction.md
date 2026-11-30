@@ -36,6 +36,8 @@ Let the output source graph have e edges. Its exact-cover instance has 3e column
 
 For any such partition, let D count the nonadjacent pairs grouped together. The squared distance is 6 for an adjacent pair and 8 otherwise. A triple's sum of squared distances to its mean equals one third of the sum of its three squared pairwise distances. There are N within-triple pairs, so total cost is 2N + 2D/3.
 
+For any binary data and any given partition into triples, a coordinate contributes two disagreeing pairs exactly when its three bits are mixed. Let M count these mixed coordinates across all triples. Lean proves that the Euclidean sum of squared errors equals 2M/3. For a signed integer numerator a and positive denominator b, the supplied partition therefore meets the threshold a/b exactly when 2bM ≤ 3a. [Exact objective and threshold checker](BinaryTripleObjective.lean)
+
 Write r for the source graph's edge deletion distance and D* for the minimum D. The two constructive bounds give **r ≤ D* ≤ 2r**.
 
 Call a triple defective if it has a missing adjacency. Keep a column only when all three of its slots occur in triangles with row twins. Each row can supply at most one such slot. Thus two kept columns cannot name the same source edge or the same color at one source vertex. They give a proper partial coloring.
@@ -52,6 +54,6 @@ The satisfiable case has optimum 2N. The gap case has r ≥ δe, so its optimum 
 
 In the zero-based labeling of the published Petersen-coloring counterexample, deleting edges (5, 7) and (17, 21) leaves a graph with a proper three-edge-coloring. The optimum triple partition gives the 78 entries of this partial coloring, including its two uncolored edges. Lean checks the edge list, the deleted set, the coloring of the remaining graph and the noncolorability of the original graph. [G52 certificate](G52EdgeDeletion.lean) · [Published graph and disproof](https://lefttosolve.com/p/PetersenColoringConjecture.petersen_coloring_conjecture)
 
-The lower bound of two follows by parity. If deleting one edge sufficed, each endpoint would miss exactly one color and every other vertex would see all three. Each color class is a matching on an even number of vertices, so each color is missing at an even number of vertices. The two endpoints would miss the same color. Restoring the edge in that color would color the original graph. Hence the edge deletion distance is exactly two.
+Lean also proves the lower bound for every single-edge deletion. If deleting one edge sufficed, each endpoint would miss exactly one color and every other vertex would see all three. Each color class is a matching on an even number of vertices, so each color is missing at an even number of vertices. The two endpoints would miss the same color. Restoring the edge in that color would color the original graph. The theorem `minimum_deletion_is_two` combines this general parity argument with the explicit coloring. [Formal proof](G52EdgeDeletion.lean)
 
 For this graph, N = 1170 and the minimum adjacency deficit is three, giving optimal squared error 2342. With k disjoint copies of the gadget the optimal squared error is exactly 2342k, allowing triples to cross copies. The local rounding bound and the executable witness are available in [DisjointTripleGap.lean](DisjointTripleGap.lean) and [g52_amplification.py](g52_amplification.py).
