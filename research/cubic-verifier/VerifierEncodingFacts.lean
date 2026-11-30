@@ -1,20 +1,10 @@
 import PNPResearch.PolyTimePrimitives
+import PNPResearch.RawDelimiterSemantics
 import Mathlib.Data.Nat.Size
 
-/-! Standalone extracts of three encoding lemmas from the PNPResearch evidence
+/-! Standalone extracts of encoding and evaluation lemmas from the PNPResearch evidence
 modules. The original namespaces preserve the verifier proof statements. -/
 open ComplexityTheory PolyTimeSqrtH4Proof BitstringEncoding
-namespace PNPResearch.RawDelimiterParser
-lemma boolList_encode_length (bits : List Bool) :
-    (bitEncode bits).length = 3 * bits.length := by
-  induction bits with
-  | nil => rfl
-  | cons b bits ih =>
-    simp only [bitEncode_cons, List.length_append, length_delimit, bitEncode_bool,
-      ih, List.length_cons, List.length_nil]
-    omega
-
-end PNPResearch.RawDelimiterParser
 namespace PNPResearch.SubsetSumCertificates
 theorem nat_bitEncode_length (n : ℕ) : (bitEncode n).length = n.size := by
   have hpos : ∀ p : PosNum, (Computability.encodePosNum p).length = p.natSize := by
@@ -49,3 +39,16 @@ theorem isPolyTime_natEq : IsPolyTime (fun p : ℕ × ℕ => p.1 == p.2) := by
   exact h
 
 end PNPResearch.TypedSubsetSumVerifier
+
+-- Polynomial evaluation proof from ProofSystemCompiler.lean in the canonical research workspace.
+namespace ProofSystemCompiler
+theorem evalPoly (p : Polynomial ℕ) : IsPolyTime (fun x : ℕ => p.eval x) := by
+  induction p using Polynomial.induction_on with
+  | C a => simpa using (isPolyTime_const (α := ℕ) a)
+  | add p q hp hq =>
+    simpa using (isPolyTime_comp (isPolyTime_pair hp hq) isPolyTime_addNat)
+  | monomial n a ih =>
+    simpa [pow_succ, mul_assoc] using
+      (isPolyTime_comp (isPolyTime_pair ih (isPolyTime_id (α := ℕ))) isPolyTime_mulNat)
+
+end ProofSystemCompiler
