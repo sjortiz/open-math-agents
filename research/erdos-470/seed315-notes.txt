@@ -1,0 +1,104 @@
+Odd weird multiples of 315 and abundance 630
+
+Let σ be the sum of positive divisors and E(n)=σ(n)−2n.
+945, 1575 and 2205 are pseudoperfect, via the following subsets
+of their proper divisors:
+  945 = 1+9+21+27+35+45+63+105+135+189+315
+ 1575 = 3+9+35+45+63+75+105+175+225+315+525
+ 2205 = 1+3+21+35+45+49+63+105+147+245+315+441+735
+Multiplying a pseudoperfect divisor's witness by the quotient
+shows all of its positive multiples are pseudoperfect. Therefore
+an odd weird multiple n=315t has gcd(315,t)=1.
+
+The divisors of 315 are
+    1, 3, 5, 7, 9, 15, 21, 35, 45, 63, 105, 315.
+They sum to 624. An exact finite subset-sum calculation (using
+S_{i+1}=S_i union (S_i+d_i), starting from {0}) gives every integer
+in 0..624 except 2,307,310,311,312,313,314,317,622.
+By multiplicativity E(n)=624σ(t)−630t ≡ 6 (mod 12), as t is odd.
+If 0<E(n)<630, the gap list shows that E(n) is a subset sum of
+the divisors of 315, all proper divisors of n. Its complement in
+the proper divisors sums to n. Therefore E(n)≥630 for any weird n.
+This bound is also verified directly in Lean in Core315Classification.lean.
+
+At E(n)=630, any p|t with p≤630 other than 313 or 317 can be
+adjoined to a subset of the divisors of 315 summing to 630−p.
+Indeed, p≥11, p∤315, and the gap list gives exceptions only when
+p=313 or 317. Both exceptions cannot occur together, since their
+sum is 630. Conversely for t=u, t=313^a u, or t=317^a u, with
+every prime factor of u above 630 and a positive as applicable,
+the only possible divisors from t at most 630 are 1 and the sole
+exceptional prime itself. Both possible exceptional primes are
+greater than 210, so their first possible odd cofactor above 1,
+namely 3, and their squares would exceed 630. Neither 630 nor
+630 minus that exceptional prime can be made using the allowed
+small divisors. Thus meeting E(n)=630 in any of these three
+families is equivalent to weirdness within the given abundance.
+
+All three families must satisfy 104σ(t)−105t=105. Write t as
+s^a times the powers of k external primes, with s=313 or 317,
+or omit the seed s entirely. The ratio σ(p^e)/p^e is strictly
+less than p/(p−1) and is increasing with e. For both exceptional
+seeds and k≤4, and for no seed and k≤6, the product obtained by
+maximizing the seed ratio and selecting the smallest possible
+external primes 631,641,643,647,653,659 as needed is still less
+than the required 105/104.
+
+For the first nontrivial k in each case (k=5 with seed and k=7
+without seed), the same bound applied to a prefix omitting the
+largest external prime gives a uniformly deficient prefix.
+If the scaled upper prefix index is A/B<105, the largest q
+must satisfy q < 105B/(105B−A). For each fixed support prefix,
+the lower prefix index is obtained by taking minimum exponents.
+If multiplying this prefix by q gives strictly more than the
+required positive excess 105, increasing any exponent can only
+make the excess larger. These bounds permit a finite exact
+enumeration of possible prime supports.
+
+For a fixed support, search exponent boxes starting with all
+e_i at least their minima. For a free coordinate, the supremum
+ratio factor is p/(p−1). For a fixed coordinate it is the exact
+ratio. If the upper scaled product is at most 105, the box is
+impossible. If the minimum positive excess is already greater
+than 105, the box is impossible. Otherwise, when at least two
+coordinates are free, choose the widest coordinate and split
+its minimum value from its successor tail. For one free
+exponent, writing C'=104σ(t/p^e) and D'=105(t/p^e), solve
+   (C'p−D'(p−1))p^e = C'+105(p−1)
+by exact division and test if the quotient is an allowed power
+of p. In particular this includes the entire unbounded tail
+without an exponent cap. In a hypothetical infinite branch all
+remaining unfixed lower bounds would tend to infinity by the
+choice of width. Its limiting index cannot equal 105/104,
+since the largest prime with exponent tending to infinity
+appears in the numerator with no corresponding denominator
+factor and is above 105.
+
+Completed exact runs in seed_315.py
+- 313 with exponent >=2 and 5 external primes: q<=8409,
+  137539 prime supports and 2346371 exponent boxes.
+- 317 with exponent >=1 and 5 external primes: q<=6275,
+  240133 prime supports and 4278189 exponent boxes.
+- No seed with 7 external primes: q<=3735,
+  822770 prime supports and 43087550 exponent boxes.
+
+Each completed run exhausts the indicated family and found no
+solution. Together with the separate 313 exponent=1 result
+in five_bases.py, every weird multiple of 315 with E=630 would
+need at least 10 distinct prime divisors, and at least 11 when
+neither exceptional prime occurs.
+
+Pure seven-base extension. With no exceptional seed and exactly seven
+external primes, seed315_range.py allows every integer target
+T in [105, floor((p_min−1)/6)] for the weighted excess. This is the
+complete interval 624<E(n)<p_min, since E(n)=6T. The run with
+arguments 0 0 7 found no solution over the same 822770 supports and
+43087550 boxes.
+
+Interrupted six-external experiments. The two native runs in
+seed315_six.cpp were terminated when work moved
+to Erdős Problem 963. The last logged milestones were 3,000,000 of
+47,474,781 possible prefixes for 313 with exponent at least 2, and
+2,000,000 of 42,452,414 for 317 with arbitrary positive exponent.
+There was no witness at those milestones. Neither six-external case
+was exhausted.

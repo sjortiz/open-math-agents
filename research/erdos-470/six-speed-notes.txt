@@ -1,0 +1,79 @@
+Exact exclusion procedure for six distinct new prime factors in the fixed
+98595 core, with 630 excess.
+
+Let C=32656, D=32865 and E=105. We seek C*sigma(t)-D*t=E
+with six distinct prime divisors, all greater than 630. Every exponent
+may be any positive integer.
+
+For a prime p, the index factor sigma(p^e)/p^e increases to p/(p-1).
+The maximal product of the first four index factors is bounded above
+by 631*641*643*647/(630*640*642*646). Let A be its numerator
+multiplied by C and B its denominator multiplied by D. Then A<B.
+If p is the fifth prime, the two largest factors are at most
+(p/(p-1))^2, so (1-1/p)^2 < A/B. In particular p < 2B/(B-A),
+which gives p <= 15490. The first prime is at most 940, directly
+from C*p^6 > D*(p-1)^6 and monotonicity.
+
+Enumerate increasing first-five prime tuples up to this bound, using
+the smallest possible remaining bases for a necessary upper bound on
+abundancy. A first-five product at or above the target index is
+impossible, since even adding the last prime to that product gives
+absolute excess at least C > E, and raising either the prefix or
+last exponent cannot decrease a positive absolute excess.
+
+At a branch, each prefix exponent is either fixed or ranges from a
+specified minimum to infinity. With the prefix exponents at their
+minima, let L=C*sigma(u) and M=D*u. In particular the excess with a
+last prime q to the first power is L-(M-L)*q. This must be at most E,
+so q >= ceil((L-E)/(M-L)). For the upper bound, let U/V bound
+C*sigma(u)/u using p/(p-1) for all free prefix exponents, and the
+exact factor for fixed exponents. If U/V<D, q < D*V/(D*V-U) by
+the geometric supremum of the last index factor as well. If there
+are only a few q to check, treat each as a known support. Otherwise
+split the free exponent with greatest remaining index width between
+its minimum and the full tail beginning at the next exponent.
+
+For known six-prime supports, discard when the lower bound on the
+absolute excess is above E or the geometric upper bound on the
+index is at most D. A fixed leaf tests equality. For one remaining
+variable p^e, let c=C*sigma(t/p^e) and d=D*(t/p^e), both fixed. Test
+exact divisibility in (cp-d(p-1))*p^e = c + E(p-1), then verify
+that the quotient is a power of p with exponent at least the bound
+of the box. In other cases use the same disjoint exponent split.
+
+Limits cannot interfere with termination. If some exponents tend
+to infinity, the largest prime P among those exponents divides
+the numerator of their limiting index product and none of the
+denominators, including the bases of all fixed powers, which are
+distinct from P. It cannot divide D, whose greatest prime divisor
+is 313. With all finite exponents, the index denominator is odd,
+so it also cannot equal D/C. Along an infinite sequence of nested
+boxes the maximum-width rule forces all coordinates that remain
+free to grow without bound. Their limits lie strictly on one side
+of the target, permitting abundance pruning or a finite bound
+tight enough to enumerate the last prime.
+
+The implementation uses checked 128-bit integers, restarting a
+prefix with GMP arbitrary-precision arithmetic if needed. The final
+prime filter rejects only provable composites, so probable primes
+only add cases. Prime bounds larger than one machine word would
+stop the program with an error and cannot silently produce an
+exclusion. All numbers printed as an arithmetic witness would need
+primality and exact-equation verification. No such witness was found
+in the completed sweep.
+
+Compile
+  clang++ -std=c++20 -O3 -Wall -Wextra -isystem /opt/homebrew/include -L/opt/homebrew/lib -o six_speed six_speed.cpp -lgmpxx -lgmp
+Run
+  ./six_speed FIRST_MIN FIRST_MAX
+with inclusive bounds on the first prime. Running ./six_speed with
+no parameters covers all first-prime values. Six-prime search results
+on this machine are stored per smallest prime in six_shards.
+
+Completed result
+  All 45 smallest-prime shards finished with exit status zero.
+  Exact coverage was 46,119,527 eligible first-five prefixes.
+  3,808,999,140 exponent boxes were visited, including work repeated
+  after GMP fallback. The search used no exponent cap.
+  The recorded outputs are in six_shards/. To audit the aggregate, run
+  python3 summarize_six_shards.py.

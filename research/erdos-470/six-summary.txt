@@ -1,0 +1,7 @@
+No solution across all 45 first-prime shards.
+eligible prefixes: 46,119,527
+exponent boxes: 3,808,999,140
+prime completions: 344,150,070
+single-exponent direct solves: 86,498,451
+GMP retries: 12,325,954
+largest exponent lower bound visited: 9

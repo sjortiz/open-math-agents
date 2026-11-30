@@ -1,0 +1,49 @@
+Erdős 963, dimension seven
+
+Local checked reductions imply that every 64 positive reals contain a
+dissociated seven-element subset. The next threshold asks whether every
+128 positive reals contain a dissociated eight-element subset, or
+equivalently for the general real-set version whether f(256) is at
+least eight.
+
+ParityReduction.lean verifies the general reduction extending the
+dimension-six argument in the local repository. At dimension seven
+the new sufficient condition is that 65 distinct integers congruent
+to 1 modulo 4 always contain a dissociated eight-element subset.
+For positive integer sets, divide by 2 while every element is even.
+Once there is an odd element, a set of at least 128 elements with
+no dissociated eight-element subset has at most 63 even elements:
+otherwise the integer halves have a dissociated seven-element subset
+that can be doubled and extended by any odd element. At least 65 odd
+elements remain. Change signs so that all are 1 modulo 4. Their absolute
+values were distinct and sign changes preserve dissociation.
+
+A separate rank restriction via the binary Griesmer bound
+
+Let P be 128 distinct positive reals with no dissociated subset of
+size eight. Let G be its Z-span, a finite-rank free abelian group of
+rank r, and V=G/2G. The images of P span V as an F_2-vector space.
+For any nonzero linear functional lambda on V, some x in P has
+lambda(x)=1. If at least 64 elements have lambda=0 they contain a
+dissociated seven-element subset. Adjoining x keeps it dissociated:
+any nontrivial ternary-coefficient relation involving x would map
+to 1, and a relation not involving x was already impossible.
+Thus every nonzero lambda has at least 65 nonzero evaluations.
+
+The evaluation vectors (lambda(x)) over x in P form a binary linear
+code of length 128, dimension r, and minimum nonzero Hamming weight
+at least 65. By the binary Griesmer bound, r >= 5 would require length
+at least 65+33+17+9+5=129. Hence r <= 4. Also, if P has size greater
+than 128 and rank at least five, one can select a 128-element subset
+containing five independent elements, and the same contradiction
+applies. This coding-theory argument has not been formalized here.
+
+Griesmer reference: J. H. Griesmer, A bound for error-correcting codes,
+IBM J. Res. Dev. 4 (1960), 532-542, DOI 10.1147/rd.45.0532.
+
+Prior-work update: the same general parity reduction and the same
+65-element congruence target are in Claude's pull request 92014:
+https://github.com/lefttosolve2/open-math-agents/pull/92014
+The scratch Lean proof is an independent check of that already
+recorded reduction. The associated 65-element proof was reported
+as in preparation in the pull request.

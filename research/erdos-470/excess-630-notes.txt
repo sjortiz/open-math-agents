@@ -1,0 +1,72 @@
+Erdős 470(i), fixed core 98595 and excess 630
+
+Let sigma denote the sum of positive divisors. The core m = 98595 has
+sigma(m) = 195936. Its divisor subset sums omit 630, verified by a finite
+subset-sum calculation on the divisors at most 630:
+1, 3, 5, 7, 9, 15, 21, 35, 45, 63, 105, 313, 315.
+Every prime factor of m is at most 313. If every prime divisor of t is
+greater than 630 and 32656 sigma(t) - 32865 t = 105, multiplicativity gives
+sigma(mt) - 2mt = 630. Any divisor of mt at most 630 divides m, so no
+subset of proper divisors sums to 630. Complementation then makes mt
+odd weird. This is the fixed-core construction already described in the
+repository's R2 reduction and in ProofAtlas.
+
+Five-base exclusion for the fixed-core equation
+
+Write C = 32656, D = 32865 and suppose t has five distinct prime bases
+p1 < p2 < p3 < p4 < q, all greater than 630. The four smallest allowed
+primes are 631, 641, 643 and 647. For each p and positive exponent e,
+sigma(p^e)/p^e lies in [1+1/p, p/(p-1)), and the upper endpoint falls
+strictly with p. Let A = C*631*641*643*647 and
+B = D*630*640*642*646. Then A < B and q < B/(B-A). Thus q <= 7745.
+The same four-factor bound shows that four or fewer bases cannot work.
+
+For each ordered choice of the first four primes, set
+  U_num = C * product(p_i), U_den = product(p_i-1)
+  L_num = C * product(p_i+1), L_den = product(p_i).
+The largest prime must satisfy
+  (L_num-105)/(D*L_den-L_num) <= q < D*U_den/(D*U_den-U_num).
+The lower bound follows by giving all five primes exponent one. If
+C*sigma(t)-D*t is already greater than 105 at that minimal multiplier,
+increasing any exponent increases both the positive relative excess and
+the multiplier, and therefore strictly increases the absolute excess.
+
+There are 130,580 prime supports meeting these bounds. For each, the
+exponent verifier partitions each positive exponent into 1, 2, 3, and
+[4,infinity). For each box, it computes the excess at the minimum
+exponents and the upper bound for C*sigma(t)/t. It discards the box if
+the former exceeds 105 or the latter is at most D. Otherwise the program
+checks the sole tuple when all exponents are fixed. If exactly one
+variable p^e remains and c = C*sigma(t/p^e), d = D*(t/p^e) are fixed,
+it solves the equation
+  (cp-d(p-1))*p^e = c + 105*(p-1)
+by integer division and tests whether the quotient is an allowed
+power of p. The verifier rejects any unpruned box with multiple tails.
+In the completed run no such box survived and no solution was found.
+
+Run python3 five_bases.py for an adaptive exponent search. This checked
+2,137,128 exponent boxes. Run python3 verify_five.py for an independent
+fixed-partition search. It constructs the prime table by trial division
+and independently enumerates all 130,580 supports.
+
+The exclusion covers this particular core and excess. Other cores,
+other excesses and multipliers with at least six prime bases remain
+possible under this exclusion. These calculations are outside Lean.
+
+Six-base update
+
+The exact six-base search also completed, with no solution across
+all 45 first-prime shards. It handled 46,119,527 eligible prefixes
+and 3,808,999,140 exponent boxes including GMP retries. The largest
+exponent lower bound reached was 9, arising from pruning rather
+than from a cap. Python reproduced the null result for the 531,929
+prefixes starting with 631 and 641. See six-speed-notes.txt,
+six_speed.cpp, six-summary.txt, and six_shards/ for the method,
+code, aggregate, and per-prime logs. Therefore this particular
+98595/excess-630 construction requires at least seven new primes.
+
+FixedGap.lean independently verifies the divisor gap and proves
+that an admissible multiplier would give an odd weird number.
+Core315.lean and seed315-notes.txt record additional results for
+odd weird multiples of 315. These restrictions do not cover
+arbitrary odd numbers or arbitrary excesses.
