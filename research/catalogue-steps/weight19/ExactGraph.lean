@@ -1,61 +1,11 @@
-import OMAReductions.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R2
+import A5Graph
 
-/-! A graph formulation of the A1/A2/A5 necessary condition of Bright, Cheung,
-Stevens, Roy, Kotsireas and Ganesh, "A SAT-based Resolution of Lam's Problem",
-§2.3. The registered support profile follows @avivorly and @Baelfur.
-Rows with one interior point are absent from the graph. -/
+/-! Complete reconstruction of the 111 original incidence rows from the inside
+supports, exterior cliques, and light-line centers with their exterior ten-sets. -/
+
 namespace PlaneTen.A5
-
 open Finset
 open scoped Classical
-abbrev Point := Fin 111
-abbrev Row := Fin 6 ⊕ Fin 37
-abbrev Interior := Fin 19
-abbrev Supports := Row → Finset Interior
-
-def heavy (B : Finset Row) := (univ.filter fun a : Fin 6 => Sum.inl a ∈ B).card
-def medium (B : Finset Row) := (univ.filter fun b : Fin 37 => Sum.inr b ∈ B).card
-
-/-- Interior blocks record the six heavy lines and the 37 medium lines. -/
-def InteriorDesign (A : Supports) : Prop :=
-  (∀ a : Fin 6, (A (.inl a)).card = 5) ∧
-  (∀ b : Fin 37, (A (.inr b)).card = 3) ∧
-  ∀ p q : Interior, p ≠ q → ∃! r : Row, p ∈ A r ∧ q ∈ A r
-
-/-- The graph joins disjoint interior supports. Its edges are partitioned by
-92 cliques: heavy-heavy pairs, heavy-medium-medium triples and medium 4-cliques. -/
-def ExteriorPartition (A : Supports) (blocks : Finset (Finset Row)) : Prop :=
-  blocks.card = 92 ∧
-  (∀ a : Fin 6, (blocks.filter fun B => Sum.inl a ∈ B).card = 6) ∧
-  (∀ b : Fin 37, (blocks.filter fun B => Sum.inr b ∈ B).card = 8) ∧
-  (∀ B ∈ blocks, (heavy B = 2 ∧ medium B = 0) ∨
-    (heavy B = 1 ∧ medium B = 2) ∨ (heavy B = 0 ∧ medium B = 4)) ∧
-  (∀ B ∈ blocks, ∀ r ∈ B, ∀ s ∈ B, r ≠ s → Disjoint (A r) (A s)) ∧
-  ∀ r s : Row, r ≠ s → Disjoint (A r) (A s) →
-    ∃! B : Finset Row, B ∈ blocks ∧ r ∈ B ∧ s ∈ B
-
-private theorem count_relabel {X : Type} [Fintype X] [DecidableEq X] {n : ℕ}
-    (T : Finset X) (e : Fin n ≃ ↥T) (f : X → Prop) [DecidablePred f] :
-    (univ.filter (fun i => f (e i).val)).card = (T.filter f).card := by
-  let g := fun i => (e i).val
-  have inj : Function.Injective g := Subtype.val_injective.comp e.injective
-  have same : (univ.filter (fun i => f (g i))).image g = T.filter f := by
-    ext x
-    constructor
-    · rintro hx
-      obtain ⟨i,hi,rfl⟩ := mem_image.mp hx
-      exact mem_filter.mpr ⟨(e i).property,(mem_filter.mp hi).2⟩
-    · intro hx
-      obtain ⟨xt,fx⟩ := mem_filter.mp hx
-      obtain ⟨i,he⟩ := e.surjective ⟨x,xt⟩
-      have eq : g i = x := congrArg Subtype.val he
-      exact mem_image.mpr ⟨i,mem_filter.mpr ⟨mem_univ _,eq ▸ fx⟩,eq⟩
-  rw [← same,card_image_of_injective _ inj]
-
-abbrev sec (I : Point → Point → Bool) (S : Finset Point) (l : Point) :=
-  (S.filter fun p => I l p = true).card
-abbrev pencil (I : Point → Point → Bool) (S : Finset Point) (p : Point) (j : ℕ) :=
-  (univ.filter fun l => sec I S l = j ∧ I l p = true).card
 
 abbrev Family := Fin 68 → Interior × Finset (Finset Row)
 abbrev RowCoordinates := Row ⊕ Fin 68

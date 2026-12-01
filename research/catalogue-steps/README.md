@@ -1,6 +1,6 @@
-# Two registered LeftToSolve steps
+# Three registered steps on two LeftToSolve problems
 
-Both files are independent of one another and have their own prerequisite on upstream main. Each received an accepted **local** verdict from the platform’s official checker on the catalogue’s pinned Lean toolchain.
+Each of the three files uses prerequisites on upstream main and received an accepted **local** verdict from the platform’s official checker on the catalogue’s pinned Lean toolchain.
 
 **Order-ten projective planes.** A primitive weight-19 word supplies a specific set of 19 points. The proof reuses the incidence counts established by @avivorly and proves that every vector orthogonal to all incidence rows has even sum on this same set. The new step identifies its characteristic vector with the point coordinates of the given word and exchanges finite sums over the binary field. The registered argument still needs its separate cases ruling out the possible supports. [Exact weight-19 step](https://lefttosolve.com/p/Erdos723.erdos_723.variants.leq_11.R1.H2.R2.H4.R2.H1)
 
@@ -16,6 +16,6 @@ For the two registered 64-vertex siblings, `order64/RankBounds.lean` proves the 
 
 The remaining degree-six case at order 61 has transversal number exactly 49. Every independent nine-set extends to a twelve-set whose complement is an optimal transversal. The shared incidence argument and its finite extension are checked in `order64/RegisteredLone.lean`.
 
-The weight-19 geometry supplement proves that the 37 three-secants determine the binary parity condition automatically. It characterizes the remaining profile by a partial design on 19 points, an exterior clique partition and a completion by the 68 remaining lines. The checked reduction separates the case of zero exterior intersections of two heavy rows from the cases of one through four. The completion step is required. [Exact registered exclusion](https://lefttosolve.com/p/Erdos723.erdos_723.variants.leq_11.R1.H2.R2.H4.R2.H2)
+The weight-19 geometry supplement proves that the 37 three-secants determine the binary parity condition automatically. It characterizes the remaining profile by a partial design on 19 points, an exterior clique partition and a completion by the 68 remaining lines. The checked reduction separates the case of zero exterior intersections of two heavy rows from the cases of one through four. The two finite graph partitions and the 68 completing cliques suffice to reconstruct the projective plane and recover all of the incidence and parity conditions. [Exact registered exclusion](https://lefttosolve.com/p/Erdos723.erdos_723.variants.leq_11.R1.H2.R2.H4.R2.H2)
 
 The order-61 supplement also excludes ordinary maximum degree ten. At maximum degree eleven it forces a five-cycle in the non-lone neighborhood of every vertex of ordinary degree eleven and lone degree six. The conditional proof is in `order64/RankStability.lean`.

@@ -34,7 +34,7 @@ def ExteriorPartition (A : Supports) (blocks : Finset (Finset Row)) : Prop :=
   ∀ r s : Row, r ≠ s → Disjoint (A r) (A s) →
     ∃! B : Finset Row, B ∈ blocks ∧ r ∈ B ∧ s ∈ B
 
-private theorem count_relabel {X : Type} [Fintype X] [DecidableEq X] {n : ℕ}
+theorem count_relabel {X : Type} [Fintype X] [DecidableEq X] {n : ℕ}
     (T : Finset X) (e : Fin n ≃ ↥T) (f : X → Prop) [DecidablePred f] :
     (univ.filter (fun i => f (e i).val)).card = (T.filter f).card := by
   let g := fun i => (e i).val
