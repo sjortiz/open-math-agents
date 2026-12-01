@@ -21,3 +21,5 @@ The `extremal` directory addresses the universal inequality itself. When $H(n)â‰
 Run `./check.sh /path/to/built/formal-conjectures` with Lean and Lake on PATH. The script verifies the Formal Conjectures revision, compiles in a temporary directory, treats warnings in the research modules as errors, and audits their principal declarations.
 
 The independent exhaustive check recomputes minimum covers by branching on an uncovered edge. It covers all 1,100 labeled simple graphs through five vertices and all 38,760 families of six distinct triples on six rows. Exactly 25,320 of those families admit an exact cover.
+
+For the emitted graph, a transversal certificate can always be a duplicate-free subsequence of the input edge endpoints. `CoverCertificate.lean` constructs a finite polynomial-time verifier and checks its soundness, completeness and short-witness property for the actual graph decision predicate. The theorem `certificate_bits` proves that the entire encoded witness fits in the bit length of the input, for the actual length-delimited binary encoding.

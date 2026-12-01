@@ -27,7 +27,7 @@ for item in "reductions/$sub.lean:1777ff90b441b01a2736106e142c9adc5d059bd5:$tmp/
     test "$(git hash-object "$dest.lean")" = "$hash"
     lean --root="$tmp" -o "$dest.olean" "$dest.lean"
 done
-for module in CliqueCoverSubdivision CliqueCoverTriples CliqueCoverEncoding EncodedCoverDecision TripleConflictEncoding TripleConflictCorrect TripleInputValidation TotalTripleReduction RawCliqueDecision SubdivisionCycles SparseCycleRestriction; do
+for module in CliqueCoverSubdivision CliqueCoverTriples CliqueCoverEncoding EncodedCoverDecision TripleConflictEncoding TripleConflictCorrect TripleInputValidation TotalTripleReduction RawCliqueDecision SubdivisionCycles SparseCycleRestriction CoverCertificate; do
     cp "$pkg/$module.lean" "$tmp/$module.lean"
     lean -DwarningAsError=true --root="$tmp" -o "$tmp/$module.olean" "$tmp/$module.lean" > "$tmp/$module.log" || { cat "$tmp/$module.log"; exit 1; }
     cat "$tmp/$module.log"
@@ -41,7 +41,7 @@ done
 for item in EncodedCoverDecision:CliqueCoverEncoding.accepts_iff_transversal TripleConflictEncoding:TripleConflictEncoding.compile_time TripleConflictCorrect:TripleConflictEncoding.compile_correct \
     TripleInputValidation:TripleConflictEncoding.valid_iff TotalTripleReduction:TripleConflictEncoding.total_time \
     TotalTripleReduction:TripleConflictEncoding.total_correct RawCliqueDecision:CliqueCoverEncoding.total_clique_correct \
-    SparseCycleRestriction:CliqueCoverEncoding.total_cycle_restriction SparseCycleRestriction:CliqueCoverEncoding.restricted_solver_transfer; do
+    SparseCycleRestriction:CliqueCoverEncoding.total_cycle_restriction SparseCycleRestriction:CliqueCoverEncoding.restricted_solver_transfer CoverCertificate:CliqueCoverEncoding.verify_time CoverCertificate:CliqueCoverEncoding.compiled_certificate CoverCertificate:CliqueCoverEncoding.certificate_bits; do
     grep -Fx "'${item#*:}' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/${item%:*}.log" >/dev/null
 done
 "$pkg/extremal/check.sh" "$fc"
