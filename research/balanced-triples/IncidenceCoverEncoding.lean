@@ -86,10 +86,10 @@ private theorem regular_counts (reg : ∀ b, (occurrences row b).card = 3) : c =
 
 open BalancedMeans BinaryTripleObjective IncidenceTripleObjective
 
-theorem exactCover_iff_explicitSSE
-    (inj : ∀ a, Function.Injective (row a)) (reg : ∀ b, (occurrences row b).card = 3) :
-    ExactCover row ↔ ∃ p : Layout k 3,
-      euclideanEnergy (realPoints (explicitBits row balance)) p ≤ 6 * k := by
+/-- The computable endpoint table is the graph incidence matrix in a bijective edge order. -/
+theorem exists_incidence_eq_explicit (reg : ∀ b, (occurrences row b).card = 3) :
+    ∃ edges : Fin (c*3 + (c*3 + (c*3 + r))) ≃ (indexedGraph row (finLabels balance)).edgeSet,
+      incidenceData (indexedGraph row (finLabels balance)) edges = explicitBits row balance := by
   let G := indexedGraph row (finLabels balance)
   have hc : Fintype.card (EdgeName c r) = Fintype.card G.edgeSet := by
     have h := indexed_edge_count row balance reg
@@ -109,6 +109,13 @@ theorem exactCover_iff_explicitSSE
     rw [G.mem_incidenceFinset, G.edge_mem_incidenceSet_iff]
     change v ∈ s((finLabels balance).symm _, (finLabels balance).symm _) ↔ _
     simp [Equiv.eq_symm_apply]
+  exact ⟨edges, bits⟩
+
+theorem exactCover_iff_explicitSSE
+    (inj : ∀ a, Function.Injective (row a)) (reg : ∀ b, (occurrences row b).card = 3) :
+    ExactCover row ↔ ∃ p : Layout k 3,
+      euclideanEnergy (realPoints (explicitBits row balance)) p ≤ 6 * k := by
+  obtain ⟨edges,bits⟩ := exists_incidence_eq_explicit row balance reg
   rw [← bits]
   exact exactCover_iff_energy_le row (finLabels balance) edges inj reg
 
