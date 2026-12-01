@@ -34,7 +34,7 @@ def bit (p : Coordinate × Label) : Bool := decide (p.2 = p.1.1 ∨ p.2 = p.1.2)
 def matrix (cs : List Column) : List (List Bool) :=
   (edges cs).map fun e => (points cs).map fun v => bit (e,v)
 
-private theorem field_time (i : Fin 3) : IsPolyTime (field i) := by
+theorem field_time (i : Fin 3) : IsPolyTime (field i) := by
   have tail := isPolyTime_comp (isPolyTime_snd (α := ℕ) (β := ℕ × (ℕ × ℕ)))
     (isPolyTime_snd (α := ℕ) (β := ℕ × ℕ))
   fin_cases i
@@ -63,7 +63,7 @@ private theorem append_time {α β : Type} [BitstringEncoding α] [BitstringEnco
     IsPolyTime (fun x => f x ++ g x) :=
   isPolyTime_comp (isPolyTime_pair hf hg) isPolyTime_append
 
-private theorem three_time {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+theorem three_time {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {f : Fin 3 → α → β} (h : ∀ i, IsPolyTime (f i)) :
     IsPolyTime (fun x => three (fun i => f i x)) :=
   append_time (isPolyTime_comp (h 0) isPolyTime_singleton)
@@ -79,7 +79,7 @@ private theorem edges_time : IsPolyTime edges := by
   have rest : IsPolyTime rowEdge := isPolyTime_pair (twin_time false isPolyTime_fst) (twin_time true isPolyTime_fst)
   exact append_time (block 0) (append_time (block 1) (append_time (block 2) (isPolyTime_map rest)))
 
-private theorem natEq_time : IsPolyTime (fun p : ℕ × ℕ => decide (p.1 = p.2)) := by
+theorem natEq_time : IsPolyTime (fun p : ℕ × ℕ => decide (p.1 = p.2)) := by
   have rev := isPolyTime_comp (isPolyTime_pair (isPolyTime_snd (α := ℕ) (β := ℕ)) isPolyTime_fst)
     isPolyTime_leNat
   have h := isPolyTime_ite isPolyTime_leNat rev (isPolyTime_const false)
