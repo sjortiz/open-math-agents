@@ -1,6 +1,7 @@
 """Replay the registered reduction and both target graphs on the catalogue's toolchain."""
 import argparse
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -38,7 +39,7 @@ with tempfile.TemporaryDirectory() as directory:
     parent = build / (reduction + ".lean")
     parent.parent.mkdir(parents=True)
     shutil.copyfile(here.parent.parent / "reductions/arxiv-2504.19201.R2.lean", parent)
-    modules = ["Transfer", "Templates", "PetersenTight", "Identification", "PetersenOptimal", "PetersenLeaf"]
+    modules = ["Transfer", "Templates", "PetersenTight", "Identification", "PetersenOptimal", "PetersenLeaf", "Joined62"]
     for name in modules:
         shutil.copyfile(here / (name + ".lean"), build / (name + ".lean"))
     expected = [
@@ -49,7 +50,13 @@ with tempfile.TemporaryDirectory() as directory:
         "TriangleTransfer.petersen_all_matchings", "TriangleTransfer.petersen_four_miss",
         "TriangleTransfer.petersen_exactly_one", "OMA.R_arxiv_2504_19201_R2.main", "OMA.solution",
     ]
-    audit_source = "import PetersenOptimal\nimport PetersenLeaf\n/-! Check every public claim. -/\n"
+    expected += ["TriangleTransfer.Joined62." + name for name in (
+        "left_edges", "right_edges", "no_loops", "no_parallel", "cubic_count",
+        "named_edge_set", "same_adjacency", "pEnds_identification",
+        "parity_certificate", "expansion_bound", "petersen_cut_agreement",
+        "exactly_one", "bridgeless", "diamond_certificate",
+    )]
+    audit_source = "import Joined62\nimport PetersenLeaf\n/-! Check every public claim. -/\n"
     for theorem in expected:
         audit_source += "#print axioms " + theorem + "\n"
     (build / "Audit.lean").write_text(audit_source)
@@ -62,8 +69,13 @@ with tempfile.TemporaryDirectory() as directory:
         if result.returncode:
             raise SystemExit(name + "\n" + result.stdout)
         if name == "Audit":
+            reports = dict(re.findall(r"'([^']+)' depends on axioms:\s*\[([^]]*)\]", result.stdout))
+            for theorem in re.findall(r"'([^']+)' does not depend on any axioms", result.stdout):
+                reports[theorem] = ""
+            allowed = {"propext", "Classical.choice", "Quot.sound"}
             for theorem in expected:
-                line = f"'{theorem}' depends on axioms: [propext, Classical.choice, Quot.sound]"
-                if line not in result.stdout.splitlines():
-                    raise SystemExit("Missing axiom audit for " + theorem + "\n" + result.stdout)
+                if theorem not in reports or any(
+                    axiom.strip() not in allowed for axiom in reports[theorem].split(",") if axiom.strip()
+                ):
+                    raise SystemExit("Missing or unexpected axiom audit for " + theorem + "\n" + result.stdout)
             print(result.stdout, end="")
