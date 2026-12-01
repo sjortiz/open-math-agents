@@ -61,3 +61,11 @@ For this graph, N = 1170 and the minimum adjacency deficit is three, giving opti
 ## Edge-incidence vectors
 
 For an r-regular graph on 3k vertices, take one binary coordinate per edge and encode each vertex by its incident edges. The squared error of a partition into triples is exactly 2(r−1)k + 2D/3, where D counts missing within-triple adjacencies. Thus the baseline is attainable exactly when the graph has a triangle partition. The theorem applies to every supplied layout. [Lean proof](IncidenceTripleObjective.lean)
+
+## Restricted exact cover as a threshold test
+
+The finite input is a list of three-element sets, with each element occurring in exactly three sets. For each set, create a triangle on its three occurrence vertices. For each element, add two adjacent vertices and join both to all three occurrences of that element. In a triangle partition the two element vertices must meet the same occurrence. If one occurrence of a set is used this way, the other two must also meet their element pairs. The sets used by element pairs therefore form an exact cover. An exact cover gives the reverse construction. The source problem is the restricted exact-cover problem in Appendix A of Gonzalez. [Source NP-completeness theorem](https://doi.org/10.1016/0304-3975(85)90224-5)
+
+For an input whose graph has 3k vertices, the degree-four graph has 6k edges. The computable binary matrix has one point per vertex and one coordinate per edge. Each entry tests whether the point is one of the two endpoints named by the coordinate. The theorem `exactCover_iff_explicitSSE` proves that an exact cover exists if and only if a partition into k triples has total squared Euclidean error at most 6k. This gives an exact threshold for testing a proposed clustering algorithm. A formal polynomial-time reduction on serialized input and output is a further step. [Explicit matrix and theorem](IncidenceCoverEncoding.lean) · [Graph equivalence](IncidenceCoverRegular.lean) · [Clustering layouts](IncidenceCoverLayout.lean) · [LeftToSolve P versus NP](https://lefttosolve.com/p/ComplexityTheory.P_ne_NP)
+
+Run `./check-incidence.sh /path/to/built/formal-conjectures` to replay all six Lean modules and check the two end-to-end axiom reports.
