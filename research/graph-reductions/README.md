@@ -12,6 +12,8 @@ Exact cover by triples and the independent-set behavior of twice-subdivided grap
 
 `TripleConflictEncoding.lean` computes the conflict list directly from labelled triples and emits the final edge list and budget. `compile_time` certifies the full compiler in the catalogue’s FinTM2 model. `compile_correct` proves that for every valid enumerated square instance (3q rows and 3q triples, three distinct entries in each), hitting the emitted triangle-free graph within the computed budget is equivalent to exact cover. This includes restricted exact cover by 3-sets, in which each row also occurs three times.
 
+The total compiler validates the input, accepts arbitrary column order, and maps malformed encodings to a single edge with budget zero. `total_clique_correct` identifies the predicate on the emitted labelled edges with Formal Conjectures’ maximal-clique transversal number. For every output, each simple cycle has length divisible by three. Thus the outputs avoid every power-of-two cycle from [Erdős 64](https://lefttosolve.com/p/Erdos64.erdos_64). The theorem `restricted_solver_transfer` shows that a polynomial-time solver correct on just this family of triangle-free graphs would decide the square exact-cover input language in polynomial time. The new degree-two vertices explain how this family fits the minimum-degree hypothesis of Erdős 64.
+
 The `extremal` directory addresses the universal inequality itself. When $H(n)≤13$ and $n≥61$, it proves the inequality for every $K_4$-free graph in which each vertex has at most two incident edges lying in no triangle. Its README gives two other parameter ranges, the finite sampling inequalities, and the community results used.
 
 ## Reproduce

@@ -26,7 +26,7 @@ theorem field_time (i : Fin 3) : IsPolyTime (field i) := by
   · change IsPolyTime (fun c : Column => c.2.2.2)
     exact isPolyTime_comp tail isPolyTime_snd
 
-private theorem natural_eq_time : IsPolyTime (fun p : ℕ × ℕ => decide (p.1 = p.2)) := by
+theorem natural_eq_time : IsPolyTime (fun p : ℕ × ℕ => decide (p.1 = p.2)) := by
   have swap := isPolyTime_comp (isPolyTime_pair (isPolyTime_snd (α := ℕ) (β := ℕ)) isPolyTime_fst)
     isPolyTime_leNat
   have time := isPolyTime_ite isPolyTime_leNat swap (isPolyTime_const false)

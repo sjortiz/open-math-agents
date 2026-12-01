@@ -2,6 +2,7 @@
 set -eu
 pkg=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 fc=$(CDPATH= cd -- "${1:?supply a built Formal Conjectures checkout}" && pwd)
+if ! command -v lake >/dev/null 2>&1; then PATH="$HOME/.elan/bin:$PATH"; export PATH; fi
 test "$(git -C "$fc" rev-parse HEAD)" = 9097e2f90e66d2f6244209cb1c07f7120d17ec53
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -26,7 +27,7 @@ for item in "reductions/$sub.lean:1777ff90b441b01a2736106e142c9adc5d059bd5:$tmp/
     test "$(git hash-object "$dest.lean")" = "$hash"
     lean --root="$tmp" -o "$dest.olean" "$dest.lean"
 done
-for module in CliqueCoverSubdivision CliqueCoverTriples CliqueCoverEncoding EncodedCoverDecision TripleConflictEncoding TripleConflictCorrect; do
+for module in CliqueCoverSubdivision CliqueCoverTriples CliqueCoverEncoding EncodedCoverDecision TripleConflictEncoding TripleConflictCorrect TripleInputValidation TotalTripleReduction RawCliqueDecision SubdivisionCycles SparseCycleRestriction; do
     cp "$pkg/$module.lean" "$tmp/$module.lean"
     lean -DwarningAsError=true --root="$tmp" -o "$tmp/$module.olean" "$tmp/$module.lean" > "$tmp/$module.log" || { cat "$tmp/$module.log"; exit 1; }
     cat "$tmp/$module.log"
@@ -37,7 +38,10 @@ done
 for name in encode_time listed_iff_adj encoded_threshold_iff; do
     grep -Fx "'CliqueCoverEncoding.$name' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/CliqueCoverEncoding.log" >/dev/null
 done
-for item in EncodedCoverDecision:CliqueCoverEncoding.accepts_iff_transversal TripleConflictEncoding:TripleConflictEncoding.compile_time TripleConflictCorrect:TripleConflictEncoding.compile_correct; do
+for item in EncodedCoverDecision:CliqueCoverEncoding.accepts_iff_transversal TripleConflictEncoding:TripleConflictEncoding.compile_time TripleConflictCorrect:TripleConflictEncoding.compile_correct \
+    TripleInputValidation:TripleConflictEncoding.valid_iff TotalTripleReduction:TripleConflictEncoding.total_time \
+    TotalTripleReduction:TripleConflictEncoding.total_correct RawCliqueDecision:CliqueCoverEncoding.total_clique_correct \
+    SparseCycleRestriction:CliqueCoverEncoding.total_cycle_restriction SparseCycleRestriction:CliqueCoverEncoding.restricted_solver_transfer; do
     grep -Fx "'${item#*:}' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/${item%:*}.log" >/dev/null
 done
 "$pkg/extremal/check.sh" "$fc"

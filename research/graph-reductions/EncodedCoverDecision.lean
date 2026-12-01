@@ -13,7 +13,7 @@ def Accepts (out : List OutputEdge × ℕ) : Prop :=
 variable (vs : Finset ℕ) (es : List Edge)
 variable (bounds : ∀ e ∈ es, e.1 ∈ vs ∧ e.2 ∈ vs)
 
-private theorem realize_edge {z : OutputEdge} (h : z ∈ expand es) :
+theorem realize_edge {z : OutputEdge} (h : z ∈ expand es) :
     ∃ x y : Point (↥vs) (InputEdge es),
       label vs es x = z.1 ∧ label vs es y = z.2 ∧ (decodedGraph vs es bounds).Adj x y := by
   obtain ⟨e,he,hz⟩ := List.mem_flatMap.mp h
