@@ -42,3 +42,5 @@ Algorithm A₁”. [Author's book page](https://www.wisdom.weizmann.ac.il/~oded/
 
 The verified statements constrain possible witnesses. Existence of a
 witness and the registered R4.H1 problem remain open.
+
+The separate `predictors/` replay verifies a finite machine compiling a polynomial-time image predictor into the registered experiment. It rules out witnesses with appreciable mass on bounded-period points, including idempotent functions. Its randomized selector also rules out appreciable coverage by polynomial-size lists indexed by bounded coin prefixes under the stated local-dependence hypothesis.
