@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as directory:
     parent = build / (reduction + ".lean")
     parent.parent.mkdir(parents=True)
     shutil.copyfile(here.parent.parent / "reductions/arxiv-2504.19201.R2.lean", parent)
-    modules = ["Transfer", "Templates", "Identification", "PetersenLeaf"]
+    modules = ["Transfer", "Templates", "PetersenTight", "Identification", "PetersenOptimal", "PetersenLeaf"]
     for name in modules:
         shutil.copyfile(here / (name + ".lean"), build / (name + ".lean"))
     expected = [
@@ -46,9 +46,10 @@ with tempfile.TemporaryDirectory() as directory:
         "TriangleTransfer.petersen_expansion", "TriangleTransfer.g52_four_matchings",
         "TriangleTransfer.exclude_both", "TriangleTransfer.g52_identification",
         "TriangleTransfer.g52_actual_zero", "TriangleTransfer.pet_identification",
-        "OMA.R_arxiv_2504_19201_R2.main", "OMA.solution",
+        "TriangleTransfer.petersen_all_matchings", "TriangleTransfer.petersen_four_miss",
+        "TriangleTransfer.petersen_exactly_one", "OMA.R_arxiv_2504_19201_R2.main", "OMA.solution",
     ]
-    audit_source = "import Identification\nimport PetersenLeaf\n/-! Check every public claim. -/\n"
+    audit_source = "import PetersenOptimal\nimport PetersenLeaf\n/-! Check every public claim. -/\n"
     for theorem in expected:
         audit_source += "#print axioms " + theorem + "\n"
     (build / "Audit.lean").write_text(audit_source)

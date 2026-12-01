@@ -80,6 +80,16 @@ theorem pet_edge_injective : Function.Injective petEdge := by
 
 theorem pet_identification : ∀ v : Fin 10,
     (petersenStar v).image petEdge = petersenGraph.incidenceFinset (petV v) := by decide +kernel
+
+/-- The registered multigraph interface applied to the Petersen edges. -/
+def petGraph : Graph (Fin 10) (Fin 15) := endpointsGraph petEnds
+
+lemma pet_inc (v : Fin 10) : petGraph.incidenceSet v = ↑(petersenStar v) := by
+  have edges : ∀ (w : Fin 10) (e : Fin 15),
+      e ∈ petersenStar w ↔ w = (petEnds e).1 ∨ w = (petEnds e).2 := by decide +kernel
+  ext e
+  exact (incident_iff petEnds v e).trans (edges v e).symm
+
 end TriangleTransfer
 #print axioms TriangleTransfer.g52_identification
 #print axioms TriangleTransfer.g52_actual_zero
