@@ -33,7 +33,9 @@ TARGETS = {
     "G52Connected": {"G52Matching.connected"},
     "K4Block": {"StarMatching.block_six", "StarMatching.splice_four_K4"},
     "G52Four": {"G52Four.data"},
+    "FourConsequences": {"StarMatching.sum_multiplicity", "StarMatching.multiplicity_bound", "StarMatching.four_mark", "StarMatching.four_fan_raspaud"},
     "FourSixFamily": {"G52Matching.residual_family_four_six"},
+    "FamilyVariants": {"G52Matching.residual_family_variants"},
 }
 AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 

@@ -39,3 +39,7 @@ python3 check.py /path/to/formal-conjectures /path/to/open-math-agents
 ```
 
 The checker extracts four immutable upstream files into a temporary directory, builds the supplied Lean modules with warnings promoted to errors, and verifies every declaration in its audit manifest. Only `propext`, `Classical.choice`, and `Quot.sound` are accepted. The replay uses the finite Lean tables and needs no SAT solver.
+
+## Berge and Fan–Raspaud witnesses
+
+`FamilyVariants.lean` proves the conclusions of both catalogue variants on each connected family member of order 52+4n. The five-cover repeats one of the four matchings. For the triple, the four matching incidences at each cubic vertex must cover its three incident edges, so each edge occurs at most twice. Any three distinct indices therefore have empty common intersection. The general counting lemma is in `FourConsequences.lean`.
