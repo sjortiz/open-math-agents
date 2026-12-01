@@ -6,6 +6,59 @@ namespace PnpPredictor
 
 open Finset Turing
 
+/-- Every successful coin prefix has exactly as many extensions as there are suffixes. -/
+theorem prefix_hit_count {m t : ℕ} (ht : t ≤ m)
+    {f : Word → Word} {pick : Word × Word → Word} {y : Word}
+    (stable : ∀ r s : Fin m → Bool,
+      (∀ i : Fin t, r (Fin.castLE ht i) = s (Fin.castLE ht i)) →
+      r ∈ localHits f pick m y → s ∈ localHits f pick m y) :
+    (localHits f pick m y).card =
+      ((localHits f pick m y).image (fun r (i : Fin t) => r (Fin.castLE ht i))).card *
+        2 ^ (m - t) := by
+  classical
+  obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le ht
+  let H := localHits f pick (t + s) y
+  let takeCoin (r : Fin (t + s) → Bool) (i : Fin t) := r (Fin.castLE ht i)
+  have hcount := card_eq_sum_card_fiberwise (f := takeCoin) (s := H) (t := H.image takeCoin)
+    (fun r hr => mem_image_of_mem _ hr)
+  change H.card = (H.image takeCoin).card * 2 ^ (t + s - t)
+  rw [hcount, Nat.add_sub_cancel_left]
+  trans ∑ _p ∈ H.image takeCoin, 2 ^ s
+  · apply sum_congr rfl
+    intro p hp
+    obtain ⟨r, hr, hpr⟩ := mem_image.mp hp
+    let C : (Fin s → Bool) → (Fin (t + s) → Bool) := fun suffix => Fin.append p suffix
+    have hprefix (suffix : Fin s → Bool) : takeCoin (C suffix) = p := by
+      funext i
+      change C suffix (Fin.castLE ht i) = p i
+      have hi : Fin.castLE ht i = i.castAdd s := Fin.ext rfl
+      rw [hi]
+      exact Fin.append_left _ _ _
+    have hinj : Function.Injective C := by
+      intro a b he
+      funext i
+      have hi := congrFun he (i.natAdd t)
+      simpa only [C, Fin.append_right] using hi
+    have hset : H.filter (fun r' => takeCoin r' = p) = univ.image C := by
+      ext r'
+      simp only [mem_filter, mem_image, mem_univ, true_and]
+      constructor
+      · rintro ⟨_, hp'⟩
+        refine ⟨fun i => r' (i.natAdd t), ?_⟩
+        funext i
+        refine Fin.addCases (fun j => ?_) (fun j => ?_) i
+        · change Fin.append p _ (j.castAdd s) = _
+          rw [Fin.append_left]
+          exact (congrFun hp' j).symm
+        · exact Fin.append_right _ _ _
+      · rintro ⟨suffix, rfl⟩
+        refine ⟨stable r (C suffix) (fun i => congrFun (hpr.trans (hprefix suffix).symm) i) hr,
+          hprefix suffix⟩
+    rw [hset, card_image_of_injective _ hinj, card_univ, Fintype.card_fun, Fintype.card_bool,
+      Fintype.card_fin]
+  · simp
+
+
 private theorem suffix_extensions {m t : ℕ} (ht : t ≤ m)
     {f : Word → Word} {pick : Word × Word → Word} {y : Word}
     (stable : ∀ r s : Fin m → Bool,
@@ -13,26 +66,11 @@ private theorem suffix_extensions {m t : ℕ} (ht : t ≤ m)
       r ∈ localHits f pick m y → s ∈ localHits f pick m y)
     (nonempty : (localHits f pick m y).Nonempty) :
     2 ^ (m - t) ≤ (localHits f pick m y).card := by
-  classical
-  obtain ⟨s, rfl⟩ := Nat.exists_eq_add_of_le ht
-  obtain ⟨r, hr⟩ := nonempty
-  let p (i : Fin t) : Bool := r (i.castAdd s)
-  let C : (Fin s → Bool) → (Fin (t + s) → Bool) := fun suffix => Fin.append p suffix
-  have hin (suffix : Fin s → Bool) : C suffix ∈ localHits f pick (t + s) y := by
-    apply stable r (C suffix) _ hr
-    intro i
-    have hi : Fin.castLE ht i = i.castAdd s := Fin.ext rfl
-    rw [hi]
-    simp only [C, Fin.append_left, p]
-  have hinj : Function.Injective C := by
-    intro a b he
-    funext i
-    have hi := congrFun he (i.natAdd t)
-    simpa only [C, Fin.append_right] using hi
-  have h := card_le_card_of_injOn C (s := univ) (t := localHits f pick (t + s) y)
-    (fun x _ => hin x) hinj.injOn
-  simpa only [card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,
-    Nat.add_sub_cancel_left] using h
+  rw [prefix_hit_count ht stable]
+  have hpos := (nonempty.image (fun r (i : Fin t) => r (Fin.castLE ht i))).card_pos
+  have hone : 1 ≤ ((localHits f pick m y).image
+      (fun r (i : Fin t) => r (Fin.castLE ht i))).card := hpos
+  simpa only [one_mul] using Nat.mul_le_mul_right (2 ^ (m - t)) hone
 
 /-- An oracle may choose a successful index from a growing list, but its total
 hit probability is negligible if the list index is recoverable from a coin prefix
@@ -92,6 +130,7 @@ theorem log_coin_prefix_lists_negligible {f : Word → Word} (hf : Secure f)
   rw [Polynomial.eval_X] at hh
   exact hh
 
+#print axioms prefix_hit_count
 #print axioms coin_prefix_lists_negligible
 #print axioms log_coin_prefix_lists_negligible
 

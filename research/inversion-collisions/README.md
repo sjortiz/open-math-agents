@@ -44,3 +44,5 @@ The verified statements constrain possible witnesses. Existence of a
 witness and the registered R4.H1 problem remain open.
 
 The separate `predictors/` replay verifies a finite machine compiling a polynomial-time image predictor into the registered experiment. It rules out witnesses with appreciable mass on bounded-period points, including idempotent functions. Its randomized selector also rules out appreciable coverage by polynomial-size lists indexed by bounded coin prefixes under the stated local-dependence hypothesis.
+
+The identity function shows why the two checks matter. It has collision probability $2^{-n}$ and satisfies every inverse-polynomial collision test, yet returning the given image inverts it perfectly. The joint `comparison/` replay verifies that separation against the registered security clause.
