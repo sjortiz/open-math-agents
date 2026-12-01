@@ -25,3 +25,26 @@ lean -DwarningAsError=true "$pkg/SamplerSupport.lean" > "$tmp/finite.log" || { c
 for name in support_error seed_lower_bound subset_error subset_fools_iff; do
     grep -Fx "'SamplerSupport.$name' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/finite.log"
 done
+
+# Reuse the merged FinTM2 combinators in their original modules.
+sqrt=PolyTime.isPolyTime_squareRootSumTwoSided.R1
+sqrt_module=R_PolyTime_isPolyTime_squareRootSumTwoSided_R1
+cp "$repo/reductions/$sqrt.lean" "$tmp/OMAReductions/$sqrt_module.lean"
+lean --root="$tmp" -o "$tmp/OMAReductions/$sqrt_module.olean" "$tmp/OMAReductions/$sqrt_module.lean"
+cp "$repo/proofs/$sqrt.H4.lean" "$tmp/UpstreamPolyTime.lean"
+lean --root="$tmp" -o "$tmp/UpstreamPolyTime.olean" "$tmp/UpstreamPolyTime.lean"
+for module in Sampler SimultaneousSampling SimultaneousTables SamplerSearch Advice BPPAdvice; do
+    cp "$pkg/$module.lean" "$tmp/$module.lean"
+    lean --root="$tmp" -DwarningAsError=true -o "$tmp/$module.olean" "$tmp/$module.lean" > "$tmp/$module.log" || { cat "$tmp/$module.log"; exit 1; }
+done
+for audit in Sampler:sampler_row_tail Sampler:sampler_uniform_row_tail \
+    SimultaneousSampling:SimultaneousSampling.total_tail_lt_one \
+    SimultaneousSampling:SimultaneousSampling.exists_avoiding_rows \
+    SimultaneousTables:SimultaneousSampling.exists_table \
+    SamplerSearch:SimultaneousSampling.searchTable_correct \
+    SamplerSearch:SimultaneousSampling.exhaustiveRow_spec \
+    Advice:SharedAdvice.evaluator_time Advice:SharedAdvice.polynomial_advice_of_tables \
+    BPPAdvice:SimultaneousSampling.bpp_polynomial_advice; do
+    grep -Fx "'${audit#*:}' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/${audit%:*}.log"
+done
+grep -Fx "'SimultaneousSampling.search_space_size' depends on axioms: [propext, Quot.sound]" "$tmp/SamplerSearch.log"
