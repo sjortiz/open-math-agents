@@ -27,10 +27,13 @@ for item in "reductions/$sub.lean:1777ff90b441b01a2736106e142c9adc5d059bd5:$tmp/
     test "$(git hash-object "$dest.lean")" = "$hash"
     lean --root="$tmp" -o "$dest.olean" "$dest.lean"
 done
-for module in BalancedMeans BinaryTripleObjective IncidenceTripleObjective IncidenceCoverRegular IncidenceCoverLayout IncidenceCoverEncoding IncidenceCoverGap DenseClustering DenseClusteringCorrect DenseClusteringOrder DenseClusteringShape DenseClusteringRegular TotalClustering; do
+for module in BalancedMeans BinaryTripleObjective IncidenceTripleObjective IncidenceCoverRegular IncidenceCoverLayout IncidenceCoverEncoding IncidenceCoverGap IncidenceCoverSharp CliqueCoverSubdivision CliqueCoverTriples CliqueClustering DenseClustering DenseClusteringCorrect DenseClusteringOrder DenseClusteringShape DenseClusteringRegular TotalClustering DenseApproximation CompiledClique DenseSharp; do
     cp "$pkg/$module.lean" "$tmp/$module.lean"
     lean -DwarningAsError=true --root="$tmp" -o "$tmp/$module.olean" "$tmp/$module.lean" > "$tmp/$module.log" || { cat "$tmp/$module.log"; exit 1; }
 done
-for audit in DenseClustering:matrix_time DenseClusteringCorrect:matrix_eq_explicit DenseClusteringCorrect:exactCover_iff_compiled_cut DenseClusteringOrder:exactCover_iff_permuted_cut TotalClustering:totalMatrix_time TotalClustering:totalMatrix_correct TotalClustering:clustering_solver_transfer; do
+for audit in DenseClustering:matrix_time DenseClusteringCorrect:matrix_eq_explicit DenseClusteringCorrect:exactCover_iff_compiled_cut DenseClusteringOrder:exactCover_iff_permuted_cut TotalClustering:totalMatrix_time TotalClustering:totalMatrix_correct TotalClustering:clustering_solver_transfer DenseApproximation:additive_solver_transfer CompiledClique:compiled_clustering_iff_transversal; do
     grep -Fx "'DenseClustering.${audit#*:}' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/${audit%:*}.log"
+done
+for name in minimum_yes minimum_no common_estimate no_scalar_boundary_classifier strict_total_midpoint; do
+    grep -Fx "'DenseClustering.Sharp.$name' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/DenseSharp.log"
 done

@@ -66,7 +66,7 @@ theorem bits_permute {cs ds : List Column} (h : cs.Perm ds) {d v : ℕ}
     _ = bit ((edges ds).get c,(points ds).get z) := congrArg bit (Prod.ext (hs i) (hp j))
     _ = _ := (lookup c z).symm
 
-private theorem energy_reindex {d k : ℕ} (a b : Fin d → Fin (k*3) → Bool)
+theorem energy_reindex {d k : ℕ} (a b : Fin d → Fin (k*3) → Bool)
     (σ : Equiv.Perm (Fin d)) (π : Equiv.Perm (Fin (k*3)))
     (h : ∀ i j, a i j = b (σ i) (π j)) (p : Layout k 3) :
     euclideanEnergy (realPoints a) p = euclideanEnergy (realPoints b) (p.trans π) := by

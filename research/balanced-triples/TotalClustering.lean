@@ -33,7 +33,7 @@ theorem totalMatrix_time : IsPolyTime totalMatrix := by
     (isPolyTime_pair (mult 5) threshold)
   exact isPolyTime_ite valid enc (isPolyTime_const invalidInstance)
 
-private theorem encode_accepts (q : ℕ) (rows : Fin (q*3) → Fin 3 → Fin (q*3)) (cs : List Column)
+theorem encode_accepts (q : ℕ) (rows : Fin (q*3) → Fin 3 → Fin (q*3)) (cs : List Column)
     (order : cs.Perm (columns rows)) (inj : ∀ c, Function.Injective (rows c))
     (reg : ∀ b, (occurrences rows b).card = 3) :
     accepts (encodeInput (cs,q)) ↔ ExactCover rows := by

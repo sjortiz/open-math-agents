@@ -14,7 +14,7 @@ private theorem balance (q : ℕ) : q*3*3 + (q*3 + q*3) = q*5*3 := by omega
 
 noncomputable def graphBudget : ℕ := 2*q + Fintype.card (Conflict row)
 
-private theorem cover_graph_iff (distinct : ∀ c, Function.Injective (row c)) :
+theorem cover_graph_iff (distinct : ∀ c, Function.Injective (row c)) :
     ExactCover row ↔ (conflictSubdivision row).cliqueTransversalNumber ≤ graphBudget row := by
   have exact := exactCover_iff_clique_threshold row q (Fintype.card_fin _)
     (by simp only [Fintype.card_fin]; omega) distinct
