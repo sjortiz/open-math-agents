@@ -45,3 +45,9 @@ The independent `prime-power/` replay proves the cycle conclusion when a connect
 The separate `odd-order/` replay connects Yawara Ishida’s formal Feit–Thompson theorem to the catalogue’s odd-order and regular-matching steps, rebuilding the external theorem against the catalogue pin. Its README lists the exact obligations and provenance.
 
 The `hall/` replay covers all odd half-orders for connected cubic bipartite graphs with solvable automorphism group and transitivity on vertices or on unoriented edges. The vertex-transitive theorem also allows any solvable subgroup acting faithfully and transitively. The proof uses Ishida’s Hall subgroup theorem and the catalogue matching geometry. A separate checker in the same directory covers the local-orbit criterion at higher minimum degree.
+
+## Hamiltonian cycles in line graphs
+
+Taking the full edge count in the checked cycle-length characterization yields the Harary–Nash-Williams theorem. A line graph with at least three vertices has a Hamiltonian cycle exactly when its base graph has a closed trail whose vertices meet every edge. A zero-length trail accounts for the case where one vertex meets every edge. The files HamiltonLine.lean and HamiltonLineSupport.lean verify the equivalence for every representation allowed by the catalogue, including a base with infinitely many isolated vertices. It follows that Thomassen's exact registered conjecture is equivalent to constructing one such trail in each **finite connected simple base** whose line graph is 4-connected. This last existence claim remains open. [LeftToSolve problem](https://lefttosolve.com/p/opg-hamiltonian-cycles-in-line-graphs) · [Harary and Nash-Williams](https://doi.org/10.4153/CMB-1965-051-3)
+
+For the full replay, run `line-graphs/check.sh /path/to/built-formal-conjectures /path/to/open-math-agents` from this directory. The second checkout supplies the registered statement at Git blob `774da3613003358fc262f08d064a65bac9178499`.
