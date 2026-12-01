@@ -15,3 +15,7 @@ The two companion modules under `correspondence/` identify the registered exclus
 For the two registered 64-vertex siblings, `order64/RankBounds.lean` proves the inequality whenever every vertex has at most six incident lone edges. In the sibling without a full-degree vertex in its edge-critical core, any counterexample has at most 45 nonisolated core vertices. The package credits its community dependencies and includes an independent checker.
 
 The remaining degree-six case at order 61 has transversal number exactly 49. Every independent nine-set extends to a twelve-set whose complement is an optimal transversal. The shared incidence argument and its finite extension are checked in `order64/RegisteredLone.lean`.
+
+The weight-19 geometry supplement proves that the 37 three-secants determine the binary parity condition automatically. It characterizes the remaining profile by a partial design on 19 points, an exterior clique partition and a completion by the 68 remaining lines. The checked reduction separates the case of zero exterior intersections of two heavy rows from the cases of one through four. The completion step is required. [Exact registered exclusion](https://lefttosolve.com/p/Erdos723.erdos_723.variants.leq_11.R1.H2.R2.H4.R2.H2)
+
+The order-61 supplement also excludes ordinary maximum degree ten. At maximum degree eleven it forces a five-cycle in the non-lone neighborhood of every vertex of ordinary degree eleven and lone degree six. The conditional proof is in `order64/RankStability.lean`.
