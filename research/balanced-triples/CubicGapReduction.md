@@ -57,3 +57,7 @@ In the zero-based labeling of the published Petersen-coloring counterexample, de
 Lean also proves the lower bound for every single-edge deletion. If deleting one edge sufficed, each endpoint would miss exactly one color and every other vertex would see all three. Each color class is a matching on an even number of vertices, so each color is missing at an even number of vertices. The two endpoints would miss the same color. Restoring the edge in that color would color the original graph. The theorem `minimum_deletion_is_two` combines this general parity argument with the explicit coloring. [Formal proof](G52EdgeDeletion.lean)
 
 For this graph, N = 1170 and the minimum adjacency deficit is three, giving optimal squared error 2342. With k disjoint copies of the gadget the optimal squared error is exactly 2342k, allowing triples to cross copies. The local rounding bound and the executable witness are available in [DisjointTripleGap.lean](DisjointTripleGap.lean) and [g52_amplification.py](g52_amplification.py).
+
+## Edge-incidence vectors
+
+For an r-regular graph on 3k vertices, take one binary coordinate per edge and encode each vertex by its incident edges. The squared error of a partition into triples is exactly 2(r−1)k + 2D/3, where D counts missing within-triple adjacencies. Thus the baseline is attainable exactly when the graph has a triangle partition. The theorem applies to every supplied layout. [Lean proof](IncidenceTripleObjective.lean)
