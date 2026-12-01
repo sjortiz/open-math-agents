@@ -12,6 +12,8 @@ FC = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
 OMA = "61824b40638352c07c1842005bdd26a645355db2"
 BASE = "BergeFulkersonConjecture.berge_fulkerson_conjecture."
 SOURCES = {
+    "OMAStatements/S_arxiv_2504_19201": ("statements/arxiv-2504.19201.lean",
+                                        "55b191950f5588f7c70e39e3dbffb18cc4b5cb68"),
     "G52": ("proofs/PetersenColoringConjecture.petersen_coloring_conjecture.lean",
             "2329432e2442e08401f9893f15c080408ed77122"),
     "OMAReductions/R_" + BASE.replace(".", "_") + "R1":
@@ -35,6 +37,15 @@ TARGETS = {
     "G52Four": {"G52Four.data"},
     "FourConsequences": {"StarMatching.sum_multiplicity", "StarMatching.multiplicity_bound", "StarMatching.four_mark", "StarMatching.four_fan_raspaud"},
     "FourSixFamily": {"G52Matching.residual_family_four_six"},
+    "RightRestriction": {"StarMatching.restrict_right_cover"},
+    "PetersenObstruction": {"PetersenSplice.no_four", "PetersenSplice.joined", "PetersenSplice.registered_labels"},
+    "PetersenResidual": {"G52Matching.residual_family_no_four"},
+    "DefectSplice": {"OneTriangle.splice_one_defect"},
+    "DefectFamily": {"PetersenDefect.marked_certificate","PetersenDefect.residual_family_one_defect"},
+    "ExactOneFamily": {"G52Matching.residual_family_exact_one"},
+    "SimpleEncoding": {"TriangleTransfer.SimpleEncoding.coloring", "TriangleTransfer.SimpleEncoding.bridgeless",
+                       "TriangleTransfer.SimpleEncoding.positive_of_no_four", "TriangleTransfer.SimpleEncoding.of_one_defect"},
+    "RegisteredFamily": {"PetersenDefect.registered_family_exactly_one"},
     "FamilyVariants": {"G52Matching.residual_family_variants"},
 }
 AXIOMS = {"propext", "Classical.choice", "Quot.sound"}

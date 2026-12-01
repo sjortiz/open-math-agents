@@ -1,3 +1,9 @@
+# A one-vertex defect on the Petersen splice family
+
+`G52Matching.residual_family_exact_one` in `ExactOneFamily.lean` gives a single connected, cubic, bridgeless graph of order 62+4r for each natural r. The graph has matching-cover number five, a six-perfect-matching double cover, no Petersen colouring, and four spanning subgraphs covering each edge once or twice. Every vertex has degree one in every row except for a single vertex in row zero, which uses all three incident edges.
+
+`DefectSplice.lean` adapts the local relation and permutation argument of `Splice.lean`. `DefectFamily.lean` verifies the concrete four Petersen rows, cuts between the subsets {1,2} and {3,4}, and locates the exceptional vertex at {0,1}. The joint theorem extends the same-witness construction in `PetersenResidual.lean`. The correspondence between a local defect and a matching cover after triangle expansion is a separate result.
+
 # Four and six perfect matchings beyond Petersen colorings
 
 For every natural number $r$ there is a connected, simple, bridgeless cubic graph on exactly $52+4r$ vertices that admits no Petersen coloring. It has six perfect matchings covering each edge exactly twice and four perfect matchings covering every edge. One designated edge of the four-cover has multiplicity one. The theorem is `G52Matching.residual_family_four_six` in `FourSixFamily.lean`.
@@ -38,8 +44,28 @@ git -C /path/to/open-math-agents fetch https://github.com/lefttosolve2/open-math
 python3 check.py /path/to/formal-conjectures /path/to/open-math-agents
 ```
 
-The checker extracts four immutable upstream files into a temporary directory, builds the supplied Lean modules with warnings promoted to errors, and verifies every declaration in its audit manifest. Only `propext`, `Classical.choice`, and `Quot.sound` are accepted. The replay uses the finite Lean tables and needs no SAT solver.
+The checker extracts five immutable upstream files into a temporary directory, builds the supplied Lean modules with warnings promoted to errors, and verifies every declaration in its audit manifest. Only `propext`, `Classical.choice`, and `Quot.sound` are accepted. The replay uses the finite Lean tables and needs no SAT solver.
 
 ## Berge and Fan–Raspaud witnesses
 
 `FamilyVariants.lean` proves the conclusions of both catalogue variants on each connected family member of order 52+4n. The five-cover repeats one of the four matchings. For the triple, the four matching incidences at each cubic vertex must cover its three incident edges, so each edge occurs at most twice. Any three distinct indices therefore have empty common intersection. The general counting lemma is in `FourConsequences.lean`.
+
+## A family requiring five perfect matchings
+
+`G52Matching.residual_family_no_four` gives a connected bridgeless cubic simple graph of each order 62+4r. Each graph has no Petersen coloring, has a six-perfect-matching double cover, admits a five-perfect-matching cover, and admits no four-perfect-matching cover. Its perfect matching index is therefore exactly five. Deleting one matching from a double cover constructs the five-cover.
+
+`StarMatching.restrict_right_cover` projects an arbitrary k-matching cover of a two-edge sum to the entire right factor. Because the left factor has even order, every perfect matching uses both cut edges or neither. The two used edges become the restored marked edge in the right factor. Coverage of either cut edge ensures that the restored edge appears in the projected family.
+
+The right block uses Mathlib's Petersen graph of two-subsets of Fin 5. The marked edge joins {1,2} to {3,4}, edge 8 in the zero-based table of the triangle-expansion archive. `PetersenObstruction.lean` reuses the finite classification and ordered tables from the following immutable source files. Its new bridge verifies that any perfect matching on the actual simple graph selects exactly one incident label at each vertex, so the classification excludes a four-cover.
+
+- [Finite matching classification](https://github.com/sjortiz/open-math-agents/blob/ac846d50f0e2fa4b9647453223b0d99c610812e7/research/triangle-expansion/PetersenTight.lean), blob `2ba8fd3b7c085232db9300840b0e6b7683d56f0b`.
+- [Vertex and edge labels](https://github.com/sjortiz/open-math-agents/blob/ac846d50f0e2fa4b9647453223b0d99c610812e7/research/triangle-expansion/Identification.lean), blob `5fc869f2270d9170adcda9914b774396c901c6e9`.
+- [Incidence table](https://github.com/sjortiz/open-math-agents/blob/ac846d50f0e2fa4b9647453223b0d99c610812e7/research/triangle-expansion/Templates.lean), blob `ace58c4b0ccaed2fc6eb3da69303d0734b4a86c1`.
+
+## Exactly one triangle expansion
+
+For each nonnegative integer $r$, one of the connected bridgeless cubic graphs on $62+4r$ vertices described above has triangle-expansion number exactly one. It has neither a Petersen colouring nor a four-perfect-matching cover before expansion. This places the example inside both restrictions of the [triangle-expansion problem](https://lefttosolve.com/p/arxiv-2504.19201).
+
+Delete a marked edge from the $52+4r$ graph and a marked edge from the Petersen graph. Join their endpoints in pairs. A perfect matching of the result crosses this cut on both edges or neither. A four-cover would thus restrict to a four-cover of the Petersen graph. For the upper bound, four explicit Petersen parity subgraphs have a single degree-three vertex, and their marked edge has multiplicity one. Permuting the four matchings of the other side synchronizes the two marked edges. The joined graph retains exactly one exceptional vertex. Expanding that vertex suffices.
+
+`G52Matching.residual_family_exact_one` in `ExactOneFamily.lean` checks the simple graph, its six-matchings double cover, a five-cover, its two obstructions and its one-defect witness on the same graph. `PetersenDefect.registered_family_exactly_one` in `RegisteredFamily.lean` proves both bounds on the optimum in the catalogue's finite multigraph encoding, together with the loop, degree, cut and Petersen-colouring conditions. The encoding numbers all unordered vertex pairs and keeps only the actual edges, as permitted in the registered statement. [Catalogue statement](https://github.com/lefttosolve2/open-math-agents/blob/61824b40638352c07c1842005bdd26a645355db2/statements/arxiv-2504.19201.lean) · [Original triangle-expansion paper](https://arxiv.org/html/2504.19201v1)
