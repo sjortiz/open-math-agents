@@ -26,7 +26,7 @@ for item in "reductions/$sub.lean:1777ff90b441b01a2736106e142c9adc5d059bd5:$tmp/
     test "$(git hash-object "$dest.lean")" = "$hash"
     lean --root="$tmp" -o "$dest.olean" "$dest.lean"
 done
-for module in CliqueCoverSubdivision CliqueCoverTriples CliqueCoverEncoding; do
+for module in CliqueCoverSubdivision CliqueCoverTriples CliqueCoverEncoding EncodedCoverDecision TripleConflictEncoding TripleConflictCorrect; do
     cp "$pkg/$module.lean" "$tmp/$module.lean"
     lean -DwarningAsError=true --root="$tmp" -o "$tmp/$module.olean" "$tmp/$module.lean" > "$tmp/$module.log" || { cat "$tmp/$module.log"; exit 1; }
     cat "$tmp/$module.log"
@@ -37,4 +37,8 @@ done
 for name in encode_time listed_iff_adj encoded_threshold_iff; do
     grep -Fx "'CliqueCoverEncoding.$name' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/CliqueCoverEncoding.log" >/dev/null
 done
+for item in EncodedCoverDecision:CliqueCoverEncoding.accepts_iff_transversal TripleConflictEncoding:TripleConflictEncoding.compile_time TripleConflictCorrect:TripleConflictEncoding.compile_correct; do
+    grep -Fx "'${item#*:}' depends on axioms: [propext, Classical.choice, Quot.sound]" "$tmp/${item%:*}.log" >/dev/null
+done
 "$pkg/extremal/check.sh" "$fc"
+python3 "$pkg/check_examples.py"

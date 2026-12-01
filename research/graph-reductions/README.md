@@ -10,8 +10,12 @@ Exact cover by triples and the independent-set behavior of twice-subdivided grap
 
 `CliqueCoverEncoding.lean` implements edge subdivision on binary-encoded edge lists in polynomial time using the catalogue’s FinTM2 combinators. It emits exactly three edges per input edge. The encoded graph has exactly the adjacencies of the mathematical construction and the emitted threshold has the proved decision semantics on duplicate-free loopless edge lists.
 
+`TripleConflictEncoding.lean` computes the conflict list directly from labelled triples and emits the final edge list and budget. `compile_time` certifies the full compiler in the catalogue’s FinTM2 model. `compile_correct` proves that for every valid enumerated square instance (3q rows and 3q triples, three distinct entries in each), hitting the emitted triangle-free graph within the computed budget is equivalent to exact cover. This includes restricted exact cover by 3-sets, in which each row also occurs three times.
+
 The `extremal` directory addresses the universal inequality itself. When $H(n)≤13$ and $n≥61$, it proves the inequality for every $K_4$-free graph in which each vertex has at most two incident edges lying in no triangle. Its README gives two other parameter ranges, the finite sampling inequalities, and the community results used.
 
 ## Reproduce
 
 Run `./check.sh /path/to/built/formal-conjectures` with Lean and Lake on PATH. The script verifies the Formal Conjectures revision, compiles in a temporary directory, treats warnings in the research modules as errors, and audits their principal declarations.
+
+The independent exhaustive check recomputes minimum covers by branching on an uncovered edge. It covers all 1,100 labeled simple graphs through five vertices and all 38,760 families of six distinct triples on six rows. Exactly 25,320 of those families admit an exact cover.
