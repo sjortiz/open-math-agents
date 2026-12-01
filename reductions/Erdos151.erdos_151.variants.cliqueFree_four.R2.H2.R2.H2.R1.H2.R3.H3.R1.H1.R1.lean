@@ -34,6 +34,7 @@ def H1 : Prop :=
       n < (I ∪ I.biUnion L).card + 41) →
     (∃ x, (L x).card = 6) → (∀ x, (L x).card ≤ 6) →
     G.indepNum = 9 →
+    5 ≤ (univ.filter (fun u => (L u).card = 6 ∧ G.degree u ≤ 11 ∧ ∀ y, G.Adj u y → (G.neighborFinset u ∩ G.neighborFinset y).card ≤ 2)).card →
     (∀ I : Finset (Fin n), G.IsIndepSet I →
       2*n + 13*I.card + (12-G.indepNum) ≤ 192 + ∑ x ∈ I, (L x).card) →
     G.cliqueTransversalNumber ≤ n - Erdos151.H n
@@ -1659,6 +1660,255 @@ private theorem six_needs_nine (h4 : G.CliqueFree 4) (hn : 61 ≤ n)
   simp only [sum_const,smul_eq_mul] at ss
   omega
 
+private theorem link_six_three (h4 : G.CliqueFree 4) (v : Fin n)
+    (lv : ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) v).card = 6) (dv : 12 ≤ G.degree v) :
+    ∃ I : Finset (Fin n), I.card = 9 ∧ G.IsIndepSet I ∧ (fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) v ⊆ I ∧ I ⊆ G.neighborFinset v := by
+  classical
+  let A := (fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) v
+  let W := G.neighborFinset v \ A
+  have sub : A ⊆ G.neighborFinset v := fun a ha => (G.mem_neighborFinset _ _).mpr (mem_filter.mp ha).2.1
+  have room : 6 ≤ W.card := by
+    rw [show W = G.neighborFinset v \ A from rfl,card_sdiff_of_subset sub,G.card_neighborFinset_eq_degree]
+    change 6 ≤ G.degree v - ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) v).card
+    omega
+  obtain ⟨e,he⟩ := Function.Embedding.exists_of_card_le_finset (α := Fin 6) (s := W) (by simpa using room)
+  let Q := G.comap e
+  let E : Q ↪g G := SimpleGraph.Embedding.comap e G
+  let Ec : Qᶜ ↪g Gᶜ := SimpleGraph.Embedding.complEquiv E
+  have allN (y) (hy : y ∈ W) : G.Adj v y := (G.mem_neighborFinset _ _).mp (mem_sdiff.mp hy).1
+  have tri : Q.CliqueFree 3 := by
+    intro T hT
+    apply h4 _ ((map_clique E hT).insert (a := v) ?_)
+    intro z hz
+    obtain ⟨i,_,rfl⟩ := mem_map.mp hz
+    exact allN _ (he ⟨i,rfl⟩)
+  have notri : ¬ Qᶜ.CliqueFree 3 := fun h => six_works Q ⟨tri,h⟩
+  unfold CliqueFree at notri
+  push Not at notri
+  obtain ⟨B,hB⟩ := notri
+  let T := B.map e
+  have ts : T ⊆ W := by
+    intro z hz
+    obtain ⟨i,_,rfl⟩ := mem_map.mp hz
+    exact he ⟨i,rfl⟩
+  have tc : T.card = 3 := (card_map _).trans hB.card_eq
+  have ti : G.IsIndepSet T := (G.isClique_compl).mp (map_clique Ec hB).isClique
+  have ai : G.IsIndepSet A := by
+    intro a ha b hb _ ab
+    exact (mem_filter.mp ha).2.2 ⟨b,(mem_filter.mp hb).2.1,ab⟩
+  have tii := indep_union G ai ti (by
+    intro a ha b hb ab
+    exact (mem_filter.mp ha).2.2 ⟨b,allN _ (ts hb),ab⟩)
+  have dis : Disjoint A T := Finset.disjoint_left.mpr (fun _ ha ht => (mem_sdiff.mp (ts ht)).2 ha)
+  exact ⟨A ∪ T,by rw [card_union_of_disjoint dis,tc]; change ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) v).card+3=9; omega,tii,subset_union_left,union_subset sub (ts.trans sdiff_subset)⟩
+
+
+private theorem high_fan (h4 : G.CliqueFree 4) (hn : n = 61)
+    (bad : n-13 < G.cliqueTransversalNumber) (cap : ∀ v, ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) v).card ≤ 6)
+    (alpha : G.indepNum = 9) (v : Fin n) (lv : ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) v).card = 6)
+    (active : (G.degree v = 12 ∨ ∃ y, G.Adj v y ∧ 3 ≤ (G.neighborFinset v ∩ G.neighborFinset y).card)) :
+    (∃ I : Finset (Fin n), I.card = 9 ∧ G.IsIndepSet I ∧ ∀ u ∈ I, ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) u).card = 6) ∧
+    (∀ a, ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) a).card ≤ 5 → G.Adj v a → ∃ z, G.Adj v z ∧ G.Adj a z) ∧
+    G.IsIndepSet {a | ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) a).card ≤ 5 ∧ G.Adj v a} := by
+  let L := (fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z))
+  let P := G.neighborFinset v \ L v
+  have point (u) : (L u).card ≤ 6 := cap u
+  have spike (I : Finset (Fin n)) (ic : I.card = 9) (ii : G.IsIndepSet I) (sub : L v ⊆ I) :
+      ∀ u ∈ I, (L u).card = 6 := by
+    have eq : I.filter (fun y => G.Adj v y ∧ ¬ ∃ z, G.Adj v z ∧ G.Adj y z) = L v := by
+      ext y
+      simp only [mem_filter,L,mem_univ,true_and]
+      exact ⟨fun h => h.2, fun h => ⟨sub (mem_filter.mpr ⟨mem_univ _,h⟩),h⟩⟩
+    have budget := incidence_spike G h4 bad I ii v
+    rw [eq,lv,ic] at budget
+    change 2*n+13*9+(12-G.indepNum)+(6-2) ≤ 192+∑ u ∈ I, (L u).card at budget
+    intro u hu
+    have d := point u
+    have upper := sum_le_sum (s := I.erase u) (fun t _ => point t)
+    simp only [sum_const,smul_eq_mul,card_erase_of_mem hu,ic] at upper
+    have eq' := sum_erase_add I (fun u => (L u).card) hu
+    omega
+  have block : ∃ I : Finset (Fin n), I.card = 9 ∧ G.IsIndepSet I ∧ L v ⊆ I ∧ I ⊆ G.neighborFinset v := by
+    rcases active with dv|⟨y,vy,pages⟩
+    · exact link_six_three G h4 v lv dv.ge
+    obtain ⟨A,ha,ac⟩ := exists_subset_card_eq pages
+    have av (x) (hx : x ∈ A) : G.Adj v x := (G.mem_neighborFinset _ _).mp (mem_inter.mp (ha hx)).1
+    have ay (x) (hx : x ∈ A) : G.Adj y x := (G.mem_neighborFinset _ _).mp (mem_inter.mp (ha hx)).2
+    have ai : G.IsIndepSet A := by
+      intro x hx z hz ne ed
+      have base : G.IsNClique 2 {x,z} := ⟨by simpa using (show x ≠ z → G.Adj x z from fun _ => ed),card_pair ne⟩
+      have tr := base.insert (a := y) (by
+        intro t ht; rcases (by simpa using ht : t=x ∨ t=z) with rfl|rfl
+        · exact ay _ hx
+        · exact ay _ hz)
+      exact h4 _ (tr.insert (a := v) (by
+        intro t ht; rcases (by simpa using ht : t=y ∨ t=x ∨ t=z) with rfl|rfl|rfl
+        · exact vy
+        · exact av _ hx
+        · exact av _ hz))
+    have li : G.IsIndepSet (L v) := by
+      intro x hx z hz _ xz
+      exact (mem_filter.mp hx).2.2 ⟨z,(mem_filter.mp hz).2.1,xz⟩
+    have si := indep_union G li ai (by
+      intro x hx z hz xz
+      exact (mem_filter.mp hx).2.2 ⟨z,av _ hz,xz⟩)
+    have dis : Disjoint (L v) A := Finset.disjoint_left.mpr (fun x h1 h2 =>
+      (mem_filter.mp h1).2.2 ⟨y,vy,(ay x h2).symm⟩)
+    refine ⟨L v ∪ A,by rw [card_union_of_disjoint dis,lv,ac],si,subset_union_left,?_⟩
+    exact union_subset (fun _ hx => (G.mem_neighborFinset _ _).mpr (mem_filter.mp hx).2.1)
+      (fun _ hx => (G.mem_neighborFinset _ _).mpr (av _ hx))
+  obtain ⟨I,ic,ii,sub,sees⟩ := block
+  have hI := spike I ic ii sub
+  have good (U : Finset (Fin n)) (uc : U.card = 3) (ui : G.IsIndepSet U) (us : U ⊆ P) :
+      ∀ u ∈ U, (L u).card = 6 := by
+    have ls : G.IsIndepSet (L v) := by
+      intro a ha b hb _ e
+      exact (mem_filter.mp ha).2.2 ⟨b,(mem_filter.mp hb).2.1,e⟩
+    have ind := indep_union G ls ui (by
+      intro a ha b hb e
+      exact (mem_filter.mp ha).2.2 ⟨b,(G.mem_neighborFinset _ _).mp (mem_sdiff.mp (us hb)).1,e⟩)
+    have dis : Disjoint (L v) U := Finset.disjoint_left.mpr (fun _ a b => (mem_sdiff.mp (us b)).2 a)
+    have card : ((L v) ∪ U).card = 9 := by rw [card_union_of_disjoint dis,lv,uc]
+    exact fun u hu => spike _ card ind subset_union_left u (mem_union_right _ hu)
+  have safe (a) (lo : (L a).card ≤ 5) (e : G.Adj v a) : ∃ z, G.Adj v z ∧ G.Adj a z := by
+    by_contra none
+    have h := hI a (sub (mem_filter.mpr ⟨mem_univ _,e,none⟩))
+    omega
+  refine ⟨⟨I,ic,ii,hI⟩,safe,?_⟩
+  let T := I \ L v
+  have tc : T.card = 3 := by rw [show T = I \ L v from rfl,card_sdiff_of_subset sub,ic,lv]
+  have ts : T ⊆ P := fun z hz => mem_sdiff.mpr ⟨sees (mem_sdiff.mp hz).1,(mem_sdiff.mp hz).2⟩
+  have two (a) (lo : (L a).card ≤ 5) (e : G.Adj v a) : 2 ≤ (T.filter (G.Adj a)).card := by
+    by_contra! small
+    let Q := T \ (T.filter (G.Adj a))
+    have room : 2 ≤ Q.card := by rw [show Q = T \ _ from rfl,card_sdiff_of_subset (filter_subset _ _),tc]; omega
+    obtain ⟨B,hB,bc⟩ := exists_subset_card_eq room
+    have bt : B ⊆ T := hB.trans sdiff_subset
+    have nin : a ∉ B := by
+      intro h; have := hI a (mem_sdiff.mp (bt h)).1; omega
+    have bi : G.IsIndepSet (insert a B : Finset _) := by
+      rw [← isClique_compl,coe_insert,isClique_insert]
+      refine ⟨(G.isClique_compl).mpr (ii.mono (bt.trans sdiff_subset)),?_⟩
+      intro z hz ne
+      exact ⟨ne,fun az => (mem_sdiff.mp (hB hz)).2 (mem_filter.mpr ⟨bt hz,az⟩)⟩
+    have asub : a ∈ P := mem_sdiff.mpr ⟨(G.mem_neighborFinset _ _).mpr e,by
+      intro h; have := hI a (sub h); omega⟩
+    have sel := good (insert a B) (by rw [card_insert_of_notMem nin,bc]) bi (insert_subset asub (bt.trans ts)) a (mem_insert_self _ _)
+    omega
+  intro a ha b hb ne ab
+  change (L a).card ≤ 5 ∧ G.Adj v a at ha
+  change (L b).card ≤ 5 ∧ G.Adj v b at hb
+  have tA := two a ha.1 ha.2
+  have tB := two b hb.1 hb.2
+  have union : T.filter (G.Adj a) ∪ T.filter (G.Adj b) ⊆ T := union_subset (filter_subset _ _) (filter_subset _ _)
+  have size := card_le_card union
+  have both := card_union_add_card_inter (T.filter (G.Adj a)) (T.filter (G.Adj b))
+  obtain ⟨z,hz⟩ := card_pos.mp (show 0 < (T.filter (G.Adj a) ∩ T.filter (G.Adj b)).card by omega)
+  have za := (mem_filter.mp (mem_inter.mp hz).1).2
+  have zb := (mem_filter.mp (mem_inter.mp hz).2).2
+  have vz := (G.mem_neighborFinset _ _).mp (mem_sdiff.mp (ts (mem_filter.mp (mem_inter.mp hz).1).1)).1
+  have base : G.IsNClique 2 {a,b} := ⟨by simpa using (show a ≠ b → G.Adj a b from fun _ => ab),card_pair ne⟩
+  have tr := base.insert (a := z) (by
+    intro t ht; rcases (by simpa using ht : t=a ∨ t=b) with rfl|rfl
+    · exact za.symm
+    · exact zb.symm)
+  exact h4 _ (tr.insert (a := v) (by
+    intro t ht; rcases (by simpa using ht : t=z ∨ t=a ∨ t=b) with rfl|rfl|rfl
+    · exact vz
+    · exact ha.2
+    · exact hb.2))
+
+private theorem five_unsaturated (h4 : G.CliqueFree 4) (hn : n = 61)
+    (he : Erdos151.H n = 13) (bad : n-13 < G.cliqueTransversalNumber)
+    (deg : ∀ v, G.degree v ≤ 12) (cap : ∀ v, ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) v).card ≤ 6)
+    (alpha : G.indepNum = 9) :
+    5 ≤ (univ.filter (fun u => ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) u).card = 6 ∧ G.degree u ≤ 11 ∧ ∀ y, G.Adj u y → (G.neighborFinset u ∩ G.neighborFinset y).card ≤ 2)).card := by
+  let L := (fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z))
+  let U := univ.filter (fun u => (L u).card = 6 ∧ G.degree u ≤ 11 ∧ ∀ y, G.Adj u y → (G.neighborFinset u ∩ G.neighborFinset y).card ≤ 2)
+  change 5 ≤ U.card
+  by_contra! small
+  have sat : ∃ a, (L a).card = 6 ∧ (G.degree a = 12 ∨ ∃ y, G.Adj a y ∧ 3 ≤ (G.neighborFinset a ∩ G.neighborFinset y).card) := by
+    by_contra no
+    obtain ⟨S,hs⟩ := G.maximumIndepSet_exists
+    have sc := G.maximumIndepSet_card_eq_indepNum S hs
+    have inc := incidence13 G h4 bad S hs.isIndepSet
+    change 2*n+13*S.card+(12-G.indepNum) ≤ 192+∑ v ∈ S, (L v).card at inc
+    have point (u) : (L u).card ≤ 5 + (if u ∈ U then 1 else 0) := by
+      have cp : (L u).card ≤ 6 := cap u
+      by_cases eq : (L u).card = 6
+      · have non : ¬ (G.degree u = 12 ∨ ∃ y, G.Adj u y ∧ 3 ≤ (G.neighborFinset u ∩ G.neighborFinset y).card) :=
+          fun act => no ⟨u,eq,act⟩
+        have du := deg u
+        have hs : u ∈ U := mem_filter.mpr ⟨mem_univ _,eq,by
+          by_contra! b; exact non (Or.inl (by omega)),fun y e => by
+          by_contra! b; exact non (Or.inr ⟨y,e,b⟩)⟩
+        simp [hs,eq]
+      · split <;> omega
+    have c := sum_le_sum (s := S) (fun u _ => point u)
+    rw [sum_add_distrib,← card_filter] at c
+    simp only [sum_const,smul_eq_mul] at c
+    have le := card_le_card (show S.filter (· ∈ U) ⊆ U from fun _ h => (mem_filter.mp h).2)
+    omega
+  obtain ⟨a,la,da⟩ := sat
+  obtain ⟨⟨I,ic,ii,allHi⟩,_,_⟩ := high_fan G h4 hn bad cap alpha a la da
+  let T := I \ U
+  have size : 5 ≤ T.card := by change 5 ≤ (I \ U).card; have := le_card_sdiff U I; omega
+  have ti : G.IsIndepSet T := ii.mono (show T ⊆ I from sdiff_subset)
+  have high (u) (hu : u ∈ T) : (L u).card = 6 ∧ (G.degree u = 12 ∨ ∃ y, G.Adj u y ∧ 3 ≤ (G.neighborFinset u ∩ G.neighborFinset y).card) := by
+    have p := mem_sdiff.mp hu
+    have eq := allHi u p.1
+    refine ⟨eq,?_⟩
+    by_contra h
+    have := deg u
+    exact p.2 (mem_filter.mpr ⟨mem_univ _,eq,by
+      by_contra! b; exact h (Or.inl (by omega)),fun y e => by
+      by_contra! b; exact h (Or.inr ⟨y,e,b⟩)⟩)
+  let Good (Q : SimpleGraph (Fin n)) (c : Sym2 (Fin n) → Bool) : Prop :=
+    ∀ t : Finset (Fin n), Q.IsNClique 3 t →
+      (∃ a ∈ t, ∃ b ∈ t, a ≠ b ∧ c s(a,b) = true) ∧
+      (∃ a ∈ t, ∃ b ∈ t, a ≠ b ∧ c s(a,b) = false)
+  have uncolor : ¬ ∃ c, Good G c := by
+    rintro ⟨c,hc⟩
+    have h := Erdos151.Pack_FullNeighborhood_Threshold13Support_bound_of_good_coloring G c hc
+    omega
+  obtain ⟨C,sub,⟨v,w,edge⟩,tri,_,_,minC,_,_⟩ :=
+    Erdos151.Pack_FullNeighborhood_Threshold13Support_core_with_two_triangles
+      Erdos151.Pack_FullNeighborhood_Threshold13Support_certified_link7 G h4 uncolor
+  let V := C.neighborFinset v
+  have vsize : 8 ≤ V.card := minC v (card_pos.mpr ⟨w,(C.mem_neighborFinset _ _).mpr edge⟩)
+  have low (x) (hx : x ∈ V) : (L x).card ≤ 4 := by
+    have pos : 0 < C.degree x := card_pos.mpr ⟨v,(C.mem_neighborFinset _ _).mpr ((C.mem_neighborFinset _ _).mp hx).symm⟩
+    have d := minC x pos
+    have dis : Disjoint (C.neighborFinset x) (L x) := Finset.disjoint_left.mpr (by
+      intro u hu hL
+      obtain ⟨z,zx,zu⟩ := tri x u ((C.mem_neighborFinset _ _).mp hu)
+      exact (mem_filter.mp hL).2.2 ⟨z,sub zx.symm,sub zu.symm⟩)
+    have us : C.neighborFinset x ∪ L x ⊆ G.neighborFinset x := by
+      intro u hu
+      apply (G.mem_neighborFinset _ _).mpr
+      exact (mem_union.mp hu).elim (fun h => sub ((C.mem_neighborFinset _ _).mp h)) (fun h => (mem_filter.mp h).2.1)
+    have ca := card_le_card us
+    rw [card_union_of_disjoint dis,C.card_neighborFinset_eq_degree,G.card_neighborFinset_eq_degree] at ca
+    have := deg x
+    omega
+  have valid := Erdos151.Pack_FullNeighborhood_Threshold13Support_compatible_union_free G h4 v V T
+    (fun x hx => sub ((C.mem_neighborFinset _ _).mp hx))
+    (Erdos151.Pack_FullNeighborhood_Threshold13Support_free_of_indep ti) (by
+      intro y hy
+      obtain ⟨yl,yd⟩ := high y hy
+      obtain ⟨_,safe,ind⟩ := high_fan G h4 hn bad cap alpha y yl yd
+      exact ⟨fun x hx z hz ne => ind (show (L x).card ≤ 5 ∧ G.Adj y x from ⟨by have := low x hx.1; omega,hx.2⟩)
+        (show (L z).card ≤ 5 ∧ G.Adj y z from ⟨by have := low z hz.1; omega,hz.2⟩) ne,
+        fun x hx e => by
+          obtain ⟨k,ky,kx⟩ := safe x (by change (L x).card ≤ 5; have := low x hx; omega) e
+          exact ⟨k,ky.symm,kx.symm⟩⟩)
+    (fun x hx y hy e => False.elim (ti hx hy e.ne e))
+  have dis : Disjoint V T := Finset.disjoint_left.mpr (fun x hx tx => by
+    have lower := (high x tx).1; have upper := low x hx; omega)
+  have many : 13 ≤ (V ∪ T).card := by rw [card_union_of_disjoint dis]; omega
+  have finish := Erdos151.Pack_FullNeighborhood_Threshold13Support_transversal_le_of_free G (V ∪ T) many valid
+  omega
+
 end Proof
 
 theorem main : H1 → H2 → OMA.R_Erdos151_erdos_151_variants_cliqueFree_four_R2_H2_R2_H2_R1_H2_R3_H3_R1.H1 := by
@@ -1725,7 +1975,8 @@ theorem main : H1 → H2 → OMA.R_Erdos151_erdos_151_variants_cliqueFree_four_R
     have exactlyNine : G.indepNum = 9 := by
       by_contra no
       exact six_needs_nine G h4 hn (by omega) deg six (by omega)
-    exact (Nat.not_lt_of_ge (small n order he G h4 deg eight barrier8 barrier someSix six exactlyNine incidence)) bad
+    have crowded := five_unsaturated G h4 order he (by omega) deg six exactlyNine
+    exact (Nat.not_lt_of_ge (small n order he G h4 deg eight barrier8 barrier someSix six exactlyNine crowded incidence)) bad
   · obtain ⟨v,hv⟩ := Classical.not_forall.mp six
     exact (Nat.not_lt_of_ge (large n hn hn' he G h4 deg eight barrier8 barrier ⟨v,show 7 ≤ (L v).card by omega⟩ incidence)) bad
 
