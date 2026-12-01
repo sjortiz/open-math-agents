@@ -1,0 +1,35 @@
+# Hamiltonian paths and power-of-two cycles
+
+Given a finite undirected simple graph $G$ with prescribed vertices $s,t$, the construction produces a finite simple graph $H$. Lean proves that $G$ has a Hamiltonian path from $s$ to $t$ if and only if $H$ contains a simple cycle of length $2^k$ for some $k\ge 2$. The statement uses Mathlib's `Walk.IsHamiltonian` and `Walk.IsCycle`. The theorem `DyadicHamilton.catalogue_conclusion_iff` spells out the existential conclusion in the pinned [Erdős 64 statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/64.lean).
+
+## Construction and proof
+
+Let $n=|V(G)|$ and choose the least power of two $Q$ strictly greater than $6n$. Replace each edge by a path of three edges. Join $s$ to $t$ by a fresh path of $B=Q-3(n-1)$ edges. The two-subdivision has one vertex for each input vertex and one for each oriented edge. The return path adds $B-1$ internal vertices.
+
+Every cycle contained in the two-subdivision has length divisible by three. For each $L\ge 3$ with $3\nmid L$, the output has a simple cycle of length $L$ precisely when the input has a simple $s$-to-$t$ path of length $d$ with $L=B+3d$. The proof removes an edge of the return path and strips its remaining pendant chain, then projects the subdivided path to the input. Expanding a simple input path proves the reverse implication.
+
+Since $d\le n-1$, every power-of-two cycle length lies in $(Q/2,Q]$. The only such power is $Q$, and it occurs precisely at $d=n-1$. The construction also covers coincident terminals under Mathlib's path convention.
+
+## Complexity and scope
+
+The output has exactly $n+2|E(G)|+B-1$ vertices. Lean proves $6n<Q\le12n$, along with the bound $n^2+13n$ on its vertex count. `Flat.lean` gives an isomorphism to an explicitly indexed graph. Its labels are input vertices, ordered pairs corresponding to input edges, and chain positions. `Boundary.lean` provides decidable adjacency. The output includes a chain vertex of degree exactly two, and Lean proves that its minimum degree is strictly less than three. The unrestricted recognition result therefore leaves the minimum-degree-three conjecture open.
+
+For an $n\times n$ Boolean adjacency matrix, `gadget.py` scans the entries and emits three edges per input edge, followed by $B$ chain edges. It uses $O(n^2)$ operations on $O(\log n)$-bit labels. A cycle certificate lists distinct vertices and is verifiable in polynomial time. Prescribed-endpoint Hamiltonian path is NP-hard by splitting one vertex of an undirected Hamiltonian circuit instance into two terminals that inherit its neighbors, for input orders at least three. Together these give NP-completeness of unrestricted power-of-two-cycle recognition under the usual explicit graph encodings. The Lean theorems certify the graph equivalence, output size, and minimum-degree bound. The complexity argument uses the ordinary graph encoding and the classical hardness theorem. A TM2 time certificate for the encoder and a Lean proof of the source problem's NP-completeness are outside this package. [Karp, *Reducibility Among Combinatorial Problems* (1972)](https://doi.org/10.1007/978-1-4684-2001-2_9)
+
+## Verification
+
+With `lake` and `python3` on the path, run the checker against a built Formal Conjectures checkout at commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53` using Lean 4.33.1.
+
+```sh
+./check.sh /path/to/formal-conjectures
+```
+
+The checker compiles the seven modules with warnings as errors and validates nine axiom reports. The printed dependencies are `propext`, `Classical.choice`, and `Quot.sound`. Lean also checks a positive and a negative two-vertex example. Python independently checks all 820 simple labeled graphs with ordered distinct terminals at orders two through four, counting the separate terminal choices as instances. Of these 182 have a Hamiltonian path. The Python checker searches cycles in its output by depth-first search.
+
+## Source and credit
+
+`Close.lean` reproduces `deleteCycleEdge` from the accepted Erdős 64 reduction by GitHub user `qtyan0721`, with the namespace changed. Its source file has Git blob `f78ad272ae0763ced2134b35f2f0d383509c53c8`. The checker validates the byte-for-byte excerpt against blob digest `0abaebd38c2a69a6606c3c0182a505975c5380e2`. Passing an Open Math Agents checkout containing the source blob as a second argument additionally compares the excerpt to that immutable blob. The local Lean build uses only the vendored excerpt and the pinned Formal Conjectures environment. The upstream Apache 2.0 licence and notice accompany the source. [Accepted reduction](https://github.com/lefttosolve2/open-math-agents/pull/33848)
+
+## A positive family for Erdős 64
+
+`line-graphs` supplies a separate Lean proof that the line graph of a finite, nonempty, simple graph of minimum degree three contains a cycle of power-of-two length. More precisely, an induced cycle of length n in the base graph gives all line-graph cycle lengths n+t for 0 ≤ t ≤ ∑(degree(v)−2), summing over its cycle vertices. Choosing the extra incident edges at each vertex supplies the intermediate lengths individually. In the graph obtained by replacing each vertex with a clique of its incident darts, the same argument on any base cycle gives lengths 2n+t. A line graph from a base graph of minimum degree three is claw-free and has minimum degree at least four. Shauger’s published result already gives existence for that claw-free class. Corollary 7 of Salehi Nowbandegani et al. also gives the cubic truncation interval 2n through 3n. This formalization records the degree-dependent intervals and explicit embeddings. [Salehi Nowbandegani et al., Sections 2–3](https://arxiv.org/abs/1109.5398)
