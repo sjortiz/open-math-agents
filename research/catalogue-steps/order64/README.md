@@ -24,3 +24,5 @@ The 61-vertex threshold couples an independent eight-set with five independent v
 ## Check
 
 Run `./check.sh /absolute/path/to/built/formal-conjectures` at revision `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. The script compiles all six modules into a temporary directory with warnings treated as errors. The audited conclusions use propext, Classical.choice and Quot.sound.
+
+The same weighted witness also sharpens order 61. At independence number nine and maximum lone degree six, a counterexample has transversal number exactly 49. Every independent nine-set lies in a twelve-set whose complement hits all nontrivial maximal cliques. The theorem `RegisteredLone.free_twelve_extension` also retains the degree constraints used in the extension count.

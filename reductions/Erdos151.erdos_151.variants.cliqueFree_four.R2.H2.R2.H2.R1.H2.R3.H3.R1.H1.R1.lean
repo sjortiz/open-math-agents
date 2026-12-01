@@ -34,7 +34,8 @@ def H1 : Prop :=
       n < (I ∪ I.biUnion L).card + 41) →
     (∃ x, (L x).card = 6) → (∀ x, (L x).card ≤ 6) →
     G.indepNum = 9 →
-    5 ≤ (univ.filter (fun u => (L u).card = 6 ∧ G.degree u ≤ 11 ∧ ∀ y, G.Adj u y → (G.neighborFinset u ∩ G.neighborFinset y).card ≤ 2)).card →
+    (∃ I : Finset (Fin n), I.card = 9 ∧ G.IsIndepSet I ∧
+      5 ≤ (I.filter (fun u => (L u).card = 6 ∧ G.degree u ≤ 11 ∧ ∀ y, G.Adj u y → (G.neighborFinset u ∩ G.neighborFinset y).card ≤ 2)).card) →
     (∀ I : Finset (Fin n), G.IsIndepSet I →
       2*n + 13*I.card + (12-G.indepNum) ≤ 192 + ∑ x ∈ I, (L x).card) →
     G.cliqueTransversalNumber ≤ n - Erdos151.H n
@@ -1822,11 +1823,21 @@ private theorem five_unsaturated (h4 : G.CliqueFree 4) (hn : n = 61)
     (he : Erdos151.H n = 13) (bad : n-13 < G.cliqueTransversalNumber)
     (deg : ∀ v, G.degree v ≤ 12) (cap : ∀ v, ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) v).card ≤ 6)
     (alpha : G.indepNum = 9) :
-    5 ≤ (univ.filter (fun u => ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) u).card = 6 ∧ G.degree u ≤ 11 ∧ ∀ y, G.Adj u y → (G.neighborFinset u ∩ G.neighborFinset y).card ≤ 2)).card := by
+    ∃ I : Finset (Fin n), I.card = 9 ∧ G.IsIndepSet I ∧ 5 ≤ (I.filter (fun u => ((fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z)) u).card = 6 ∧ G.degree u ≤ 11 ∧ ∀ y, G.Adj u y → (G.neighborFinset u ∩ G.neighborFinset y).card ≤ 2)).card := by
   let L := (fun x : Fin n => univ.filter (fun y => G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z))
   let U := univ.filter (fun u => (L u).card = 6 ∧ G.degree u ≤ 11 ∧ ∀ y, G.Adj u y → (G.neighborFinset u ∩ G.neighborFinset y).card ≤ 2)
-  change 5 ≤ U.card
-  by_contra! small
+  change ∃ I : Finset (Fin n), I.card = 9 ∧ G.IsIndepSet I ∧ 5 ≤ (I.filter _).card
+  by_contra avoid
+  have small (I : Finset (Fin n)) (ic : I.card = 9) (ii : G.IsIndepSet I) :
+      (I ∩ U).card ≤ 4 := by
+    by_contra! big
+    apply avoid
+    refine ⟨I,ic,ii,?_⟩
+    have eq : I ∩ U = I.filter (fun u => (L u).card = 6 ∧ G.degree u ≤ 11 ∧ ∀ y, G.Adj u y → (G.neighborFinset u ∩ G.neighborFinset y).card ≤ 2) := by
+      ext u
+      simp [U]
+    rw [eq] at big
+    exact big
   have sat : ∃ a, (L a).card = 6 ∧ (G.degree a = 12 ∨ ∃ y, G.Adj a y ∧ 3 ≤ (G.neighborFinset a ∩ G.neighborFinset y).card) := by
     by_contra no
     obtain ⟨S,hs⟩ := G.maximumIndepSet_exists
@@ -1847,12 +1858,18 @@ private theorem five_unsaturated (h4 : G.CliqueFree 4) (hn : n = 61)
     have c := sum_le_sum (s := S) (fun u _ => point u)
     rw [sum_add_distrib,← card_filter] at c
     simp only [sum_const,smul_eq_mul] at c
-    have le := card_le_card (show S.filter (· ∈ U) ⊆ U from fun _ h => (mem_filter.mp h).2)
+    have le := small S (by omega) hs.isIndepSet
+    have eq : S.filter (· ∈ U) = S ∩ U := by ext; simp
+    rw [eq] at c
     omega
   obtain ⟨a,la,da⟩ := sat
   obtain ⟨⟨I,ic,ii,allHi⟩,_,_⟩ := high_fan G h4 hn bad cap alpha a la da
   let T := I \ U
-  have size : 5 ≤ T.card := by change 5 ≤ (I \ U).card; have := le_card_sdiff U I; omega
+  have size : 5 ≤ T.card := by
+    change 5 ≤ (I \ U).card
+    have := card_sdiff_add_card_inter I U
+    have := small I ic ii
+    omega
   have ti : G.IsIndepSet T := ii.mono (show T ⊆ I from sdiff_subset)
   have high (u) (hu : u ∈ T) : (L u).card = 6 ∧ (G.degree u = 12 ∨ ∃ y, G.Adj u y ∧ 3 ≤ (G.neighborFinset u ∩ G.neighborFinset y).card) := by
     have p := mem_sdiff.mp hu

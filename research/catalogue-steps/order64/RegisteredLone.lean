@@ -13,7 +13,7 @@ namespace Erdos151LoneCount
 
 variable {V : Type}
 
-private def Lone (G : SimpleGraph V) (x y : V) : Prop :=
+def Lone (G : SimpleGraph V) (x y : V) : Prop :=
   G.Adj x y ∧ ¬ ∃ z, G.Adj x z ∧ G.Adj y z
 
 private theorem lone_symm {G : SimpleGraph V} {x y : V} (h : Lone G x y) : Lone G y x :=
@@ -145,11 +145,15 @@ private theorem no_mem_of_card_zero {A : Finset V} (h : A.card = 0) {x : V} : x 
 private theorem disjoint_compl_of_subset [Fintype V] {A B C : Finset V} (hA : A ⊆ C) (hB : B ⊆ Cᶜ) :
     Disjoint A B := Finset.disjoint_left.mpr fun _ hx hy => mem_compl.mp (hB hy) (hA hx)
 
-/-- The lone-edge count follows solely from the cap on sets avoiding maximal cliques. -/
-private theorem weighted_count [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFree 4) (D : ℕ)
+/-- The ambient-degree deficit and internal-degree excess of the added vertices. -/
+noncomputable def rowSlack (G : SimpleGraph V) [Fintype V] (D : ℕ) (F I : Finset V) : ℕ :=
+  ∑ j ∈ F \ I, ((D-(univ.filter (G.Adj j)).card) + ((F.filter (G.Adj j)).card-1))
+
+private theorem weighted_witness [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFree 4) (D : ℕ)
     (hcap : ∀ F, Free G F → F.card ≤ D) (I : Finset V) (hI : G.IsIndepSet (I : Set V)) :
-    (∑ x : V, (2 - (I.filter (Lone G x)).card)) + (D + 1) * I.card + (D - G.indepNum)
-      ≤ (D + 4) * D := by
+    ∃ F : Finset V, I ⊆ F ∧ Free G F ∧ F.card ≤ D ∧
+      (∑ x : V, (2 - (I.filter (Lone G x)).card)) + (D + 1) * I.card + (D - G.indepNum)
+      + (D+3-I.card)*(D-F.card) + (rowSlack G D F I) ≤ (D+4)*D := by
   let candidates := univ.powerset.filter (fun F => I ⊆ F ∧ Free G F)
   have hcand : candidates.Nonempty := ⟨I, mem_filter.mpr
     ⟨mem_powerset.mpr (subset_univ _), Subset.rfl, free_of_indep hI⟩⟩
@@ -163,6 +167,7 @@ private theorem weighted_count [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFre
   let dJ (x : V) := (J.filter (G.Adj x)).card
   let A (j : V) := W.filter fun x => dI x = 0 ∧ J.filter (G.Adj x) = {j}
   let P (i : V) := W.filter fun x => dJ x = 0 ∧ I.filter (Lone G x) = {i}
+  let rem (j : V) := (D-(univ.filter (G.Adj j)).card) + ((F.filter (G.Adj j)).card-1)
   let Z := J.filter fun j => (F.filter (G.Adj j)).card = 0
   have hJ (x : V) (hx : x ∈ J) : x ∈ F := (mem_sdiff.mp hx).1
   have split (x : V) (hx : x ∈ F) : x ∈ I ∪ J := by
@@ -258,7 +263,7 @@ private theorem weighted_count [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFre
     have hdis : Disjoint I Z := Finset.disjoint_left.mpr fun _ hi hz =>
       (mem_sdiff.mp (mem_filter.mp hz).1).2 hi
     simpa only [card_union_of_disjoint hdis] using hU.card_le_indepNum
-  have hRow (j : V) (hj : j ∈ J) : (W.filter (G.Adj j)).card + (A j).card ≤
+  have hRow (j : V) (hj : j ∈ J) : (W.filter (G.Adj j)).card + (A j).card + rem j ≤
       D + 1 + (if j ∈ Z then 1 else 0) := by
     have hdeg := hcap _ (free_neighbors hG j)
     have hpart : (F.filter (G.Adj j)).card + (W.filter (G.Adj j)).card =
@@ -268,6 +273,7 @@ private theorem weighted_count [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFre
       ext x
       simp only [mem_union, mem_filter, mem_compl, mem_univ, true_and]
       by_cases hx : x ∈ F <;> simp [hx]
+    dsimp [rem]
     have ha := hAcard j hj
     by_cases hz : j ∈ Z
     · simp only [if_pos hz]; omega
@@ -304,17 +310,18 @@ private theorem weighted_count [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFre
     exact sum_mem_count (filter_subset _ _)
   have hPcount (i : V) : (∑ x ∈ W, if x ∈ P i then 1 else 0) = (P i).card := by
     exact sum_mem_count (filter_subset _ _)
-  have hOutside : (∑ x ∈ W, (2 - dI x)) ≤
+  have hOutside : (∑ x ∈ W, (2 - dI x)) + (∑ j ∈ J, rem j) ≤
       J.card * (D + 1) + Z.card + I.card * (D - F.card + 1) := by
     calc
       _ ≤ ∑ x ∈ W, (dJ x + (∑ j ∈ J, if x ∈ A j then 1 else 0) +
-          (∑ i ∈ I, if x ∈ P i then 1 else 0)) := Finset.sum_le_sum hPoint
-      _ = (∑ j ∈ J, ((W.filter (G.Adj j)).card + (A j).card)) + ∑ i ∈ I, (P i).card := by
+          (∑ i ∈ I, if x ∈ P i then 1 else 0)) + (∑ j ∈ J, rem j) := Nat.add_le_add_right (Finset.sum_le_sum hPoint) _
+      _ = (∑ j ∈ J, ((W.filter (G.Adj j)).card + (A j).card + rem j)) + ∑ i ∈ I, (P i).card := by
         simp only [Finset.sum_add_distrib]
         rw [show (∑ x ∈ W, dJ x) = ∑ j ∈ J, (W.filter (G.Adj j)).card from
           sum_filter_counts G.Adj (fun _ _ => ⟨Adj.symm, Adj.symm⟩) W J]
         rw [Finset.sum_comm (s := W) (t := J), Finset.sum_comm (s := W) (t := I)]
         simp only [hAcount, hPcount]
+        omega
       _ ≤ (∑ j ∈ J, (D + 1 + (if j ∈ Z then 1 else 0))) + ∑ i ∈ I, (D - F.card + 1) :=
         Nat.add_le_add (Finset.sum_le_sum hRow) (Finset.sum_le_sum hPcard)
       _ = _ := by
@@ -360,10 +367,20 @@ private theorem weighted_count [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFre
       _ = (D+1) * (I.card + J.card + gap) + 2 * (I.card + J.card + gap) + D := by
         rw [← hGsplit]; ring
       _ = _ := by ring
-  change (∑ x ∈ W, (2 - dI x)) ≤ J.card * (D + 1) + Z.card + I.card * (gap + 1) at hOutside
+  have zz : (D+3-I.card)*gap + I.card*gap = (D+3)*gap := by
+    rw [← Nat.add_mul, Nat.sub_add_cancel (show I.card ≤ D+3 by omega)]
+  refine ⟨F,hIF,hF,hFcap,?_⟩
+  change (∑ x ∈ W, (2 - dI x)) + (∑ j ∈ J, rem j) ≤ J.card * (D + 1) + Z.card + I.card * (gap + 1) at hOutside
   rw [Nat.mul_add I.card gap 1, Nat.mul_one] at hOutside
-  change (∑ x : V, (2 - dI x)) + (D + 1) * I.card + (D - G.indepNum) ≤ _
+  change (∑ x : V, (2 - dI x)) + (D + 1) * I.card + (D - G.indepNum) + (D+3-I.card)*gap + (∑ j ∈ J, rem j) ≤ _
   rw [hW, hBudget, hJsplit, Nat.mul_add]
+  omega
+
+private theorem weighted_count [Fintype V] (G : SimpleGraph V) (hG : G.CliqueFree 4) (D : ℕ)
+    (hcap : ∀ F, Free G F → F.card ≤ D) (I : Finset V) (hI : G.IsIndepSet (I : Set V)) :
+    (∑ x : V, (2 - (I.filter (Lone G x)).card)) + (D + 1) * I.card + (D - G.indepNum)
+      ≤ (D + 4) * D := by
+  obtain ⟨F, _, _, _, bound⟩ := weighted_witness G hG D hcap I hI
   omega
 
 end Erdos151LoneCount
@@ -412,6 +429,53 @@ private theorem free_compl_transversal {n : ℕ} {G : SimpleGraph (Fin n)} {U : 
   exact hU.1 a (hsU ha) b (hsU hb) hl
 
 end Erdos151LoneCount
+
+set_option maxHeartbeats 1400000 in
+open Erdos151LoneCount in
+
+/-- A maximum independent nine-set extends to a free twelve-set in the sole
+remaining max-six regime. Keeping the discarded gap term in the registered
+incidence proof forces equality in the size of the extension. -/
+theorem RegisteredLone.free_twelve_extension (G : SimpleGraph (Fin 61))
+    (h4 : G.CliqueFree 4) (bad : 48 < G.cliqueTransversalNumber)
+    (lone : ∀ v, (univ.filter (Lone G v)).card ≤ 6) (alpha : G.indepNum = 9)
+    (I : Finset (Fin 61)) (ic : I.card = 9) (ii : G.IsIndepSet I) :
+    ∃ F : Finset (Fin 61), I ⊆ F ∧ F.card = 12 ∧ G.IsCliqueTransversal Fᶜ ∧
+      (rowSlack G 12 F I) +
+      (∑ x : Fin 61, ((I.filter (Lone G x)).card-2)) +
+      (∑ u ∈ I, (6-(univ.filter (Lone G u)).card)) ≤ 4 := by
+  classical
+  have cap (U : Finset (Fin 61)) (hu : Free G U) : U.card ≤ 12 := by
+    have hτ : G.cliqueTransversalNumber ≤ Uᶜ.card := csInf_le' ⟨_,free_compl_transversal hu,rfl⟩
+    rw [card_compl,Fintype.card_fin] at hτ
+    omega
+  obtain ⟨F,sub,hf,fc,budget⟩ := weighted_witness G h4 12 cap I ii
+  let d (x : Fin 61) := (I.filter (Lone G x)).card
+  have eq : (∑ x : Fin 61, d x) = ∑ y ∈ I, (univ.filter (Lone G y)).card :=
+    sum_filter_counts (Lone G) (fun _ _ => ⟨lone_symm,lone_symm⟩) univ I
+  have upper := sum_le_sum (s := I) (fun u _ => lone u)
+  simp only [sum_const,smul_eq_mul,ic] at upper
+  have lb : 122 ≤ (∑ x : Fin 61, d x) + ∑ x : Fin 61, (2-d x) := by
+    rw [← sum_add_distrib]
+    calc
+      122 = ∑ _ : Fin 61, 2 := by simp
+      _ ≤ _ := sum_le_sum (fun x _ => by omega)
+  change (∑ x : Fin 61, (2-d x)) + 13*I.card + (12-G.indepNum) + (15-I.card)*(12-F.card) + _ ≤ 192 at budget
+  rw [ic,alpha] at budget
+  have mass : (∑ u ∈ I, (6-(univ.filter (Lone G u)).card)) + (∑ u ∈ I, (univ.filter (Lone G u)).card) = 54 := by
+    rw [← sum_add_distrib]
+    calc
+      _ = ∑ _ ∈ I, (6 : ℕ) := sum_congr rfl (fun u _ => Nat.sub_add_cancel (lone u))
+      _ = _ := by simp [ic]
+  have bal : 122 + (∑ x : Fin 61, (d x-2)) = (∑ x : Fin 61, d x) + ∑ x : Fin 61, (2-d x) := by
+    rw [← sum_add_distrib, show 122 = ∑ _ : Fin 61, (2:ℕ) by simp, ← sum_add_distrib]
+    exact sum_congr rfl (fun x _ => by omega)
+  refine ⟨F,sub,by omega,free_compl_transversal hf,?_⟩
+  change (rowSlack G 12 F I) +
+    (∑ x : Fin 61, (d x-2)) + (∑ u ∈ I, (6-(univ.filter (Lone G u)).card)) ≤ 4
+  omega
+
+#print axioms RegisteredLone.free_twelve_extension
 
 open Erdos151LoneCount in
 /-- Double-count the incidences of lone edges after a maximum extension of the independent set. -/
