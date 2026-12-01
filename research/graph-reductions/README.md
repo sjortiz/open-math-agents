@@ -8,6 +8,10 @@ For a finite list of triples on $3q$ elements, suppose each triple has three dis
 
 Exact cover by triples and the independent-set behavior of twice-subdivided graphs have prior histories. The contribution here is the checked composition with Formal Conjectures' definition. [Gonzalez, 1985](https://doi.org/10.1016/0304-3975(85)90224-5) · [Brettell et al., Remark 1](https://arxiv.org/abs/2307.05701)
 
+`CliqueCoverEncoding.lean` implements edge subdivision on binary-encoded edge lists in polynomial time using the catalogue’s FinTM2 combinators. It emits exactly three edges per input edge. The encoded graph has exactly the adjacencies of the mathematical construction and the emitted threshold has the proved decision semantics on duplicate-free loopless edge lists.
+
+The `extremal` directory addresses the universal inequality itself. When $H(n)≤13$ and $n≥61$, it proves the inequality for every $K_4$-free graph in which each vertex has at most two incident edges lying in no triangle. Its README gives two other parameter ranges, the finite sampling inequalities, and the community results used.
+
 ## Reproduce
 
 Run `./check.sh /path/to/built/formal-conjectures` with Lean and Lake on PATH. The script verifies the Formal Conjectures revision, compiles in a temporary directory, treats warnings in the research modules as errors, and audits their principal declarations.
