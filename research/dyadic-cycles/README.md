@@ -44,4 +44,4 @@ The independent `prime-power/` replay proves the cycle conclusion when a connect
 
 The separate `odd-order/` replay connects Yawara Ishida’s formal Feit–Thompson theorem to the catalogue’s odd-order and regular-matching steps, rebuilding the external theorem against the catalogue pin. Its README lists the exact obligations and provenance.
 
-The `hall/` replay covers composite half-orders. For connected vertex-transitive cubic bipartite graphs with solvable automorphism group, it proves the dyadic cycle whenever the half-order is odd and the action has more than one orbit on directed edges, or whenever the half-order is coprime to six. This uses Ishida’s Hall subgroup theorem and the catalogue matching geometry.
+The `hall/` replay covers all odd half-orders for connected cubic bipartite graphs with solvable automorphism group and transitivity on vertices or on unoriented edges. The vertex-transitive theorem also allows any solvable subgroup acting faithfully and transitively. The proof uses Ishida’s Hall subgroup theorem and the catalogue matching geometry. A separate checker in the same directory covers the local-orbit criterion at higher minimum degree.

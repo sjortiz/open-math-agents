@@ -103,9 +103,15 @@ def verify(fc, oma, odd, scratch, jobs):
         "OrbitGraph": {"OddOrbits.three_translates"},
         "PrimeFree": {"OddOrbits.pgroup_free"},
         "OddParts": {"OddOrbits.odd_free_bipartite"},
-        "HallGraph": {"OddOrder.Isaacs.Ch03.hall_E_exists", "OddOrbits.hall_local",
-                      "OddOrbits.hall_nonarc", "OddOrbits.hall_large_primes",
-                      "OddOrbits.cubic_solvable_coprime_six"},
+        "TwoStabilizers": {"OddOrbits.two_stabilizers"},
+        "SolvableStabilizers": {"OddOrbits.solvable_separates"},
+        "EdgeOdd": {"OddOrbits.edge_free_odd"},
+        "OddEdgeOrbits": {"OddOrbits.odd_edge_stabilizers"},
+        "SolvableRegular": {"OddOrbits.solvable_edge_regular"},
+        "SolvableCubic": {"OddOrbits.cubic_solvable_transitive"},
+        "SolvableEdges": {"OddOrbits.cubic_solvable_edge_divides",
+                          "OddOrbits.cubic_solvable_vertex_or_edge",
+                          "OddOrder.Isaacs.Ch03.hall_E_exists"},
     }
     for module, expected in targets.items():
         filename = module + ".lean"
