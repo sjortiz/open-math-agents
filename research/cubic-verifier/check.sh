@@ -67,7 +67,7 @@ lake env sh -eu -c '
             { echo "Unexpected axiom report for $target" >&2; exit 1; }
     done
     echo "Verified all five comparison and graph-family axiom reports."
-    for module in PublishedCoNPProofSystems CoNPRoutes ProofSystemCompiler CubicResearchRoute; do
+    for module in PublishedCoNPProofSystems CoNPRoutes ProofSystemCompiler CubicResearchRoute CubicGeneratorAbsorption; do
         echo "Checking $module"
         lean -DwarningAsError=true -o "$1/$module.olean" "$module.lean" > "$1/$module.log" 2>&1 ||
             { cat "$1/$module.log"; exit 1; }
@@ -80,4 +80,9 @@ lake env sh -eu -c '
             { echo "Unexpected axiom report for $target" >&2; exit 1; }
     done
     echo "Verified all four catalogue-route axiom reports."
+    for theorem in tagged_system no_escape_of_additive_proofs fixed_generator uniform_family; do
+        expected=$(printf "\047CubicGeneratorAbsorption.%s\047 depends on axioms: [propext, Classical.choice, Quot.sound]" "$theorem")
+        grep -Fx "$expected" "$1/CubicGeneratorAbsorption.log" >/dev/null
+    done
+    echo "Verified all four generator absorption axiom reports."
 ' check "$build" "$package"
