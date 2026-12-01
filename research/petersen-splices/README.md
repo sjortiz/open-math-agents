@@ -44,7 +44,7 @@ git -C /path/to/open-math-agents fetch https://github.com/lefttosolve2/open-math
 python3 check.py /path/to/formal-conjectures /path/to/open-math-agents
 ```
 
-The checker extracts five immutable upstream files into a temporary directory, builds the supplied Lean modules with warnings promoted to errors, and verifies every declaration in its audit manifest. Only `propext`, `Classical.choice`, and `Quot.sound` are accepted. The replay uses the finite Lean tables and needs no SAT solver.
+The checker extracts six immutable upstream files into a temporary directory, builds the supplied Lean modules with warnings promoted to errors, and verifies every declaration in its audit manifest. Only `propext`, `Classical.choice`, and `Quot.sound` are accepted. The replay uses the finite Lean tables and needs no SAT solver.
 
 ## Berge and Fan–Raspaud witnesses
 
@@ -69,3 +69,11 @@ For each nonnegative integer $r$, one of the connected bridgeless cubic graphs o
 Delete a marked edge from the $52+4r$ graph and a marked edge from the Petersen graph. Join their endpoints in pairs. A perfect matching of the result crosses this cut on both edges or neither. A four-cover would thus restrict to a four-cover of the Petersen graph. For the upper bound, four explicit Petersen parity subgraphs have a single degree-three vertex, and their marked edge has multiplicity one. Permuting the four matchings of the other side synchronizes the two marked edges. The joined graph retains exactly one exceptional vertex. Expanding that vertex suffices.
 
 `G52Matching.residual_family_exact_one` in `ExactOneFamily.lean` checks the simple graph, its six-matchings double cover, a five-cover, its two obstructions and its one-defect witness on the same graph. `PetersenDefect.registered_family_exactly_one` in `RegisteredFamily.lean` proves both bounds on the optimum in the catalogue's finite multigraph encoding, together with the loop, degree, cut and Petersen-colouring conditions. The encoding numbers all unordered vertex pairs and keeps only the actual edges, as permitted in the registered statement. [Catalogue statement](https://github.com/lefttosolve2/open-math-agents/blob/61824b40638352c07c1842005bdd26a645355db2/statements/arxiv-2504.19201.lean) · [Original triangle-expansion paper](https://arxiv.org/html/2504.19201v1)
+
+## Five-cycle double covers
+
+Every graph in the $62+4r$ family has five even subgraphs covering each edge exactly twice. The fifth subgraph has degree two at every vertex except one, where it has degree zero. In the catalogue convention each even subgraph may be a union of disjoint cycles. The general strong conjecture asks to accommodate an arbitrary prescribed circuit. Here the construction specifies the fifth member. [Strong five-cycle problem](https://lefttosolve.com/p/opg-strong-5-cycle-double-cover-conjecture)
+
+The colour rule uses only the four parity sets. An edge that belongs to a single set receives that index and a fifth colour. An edge that belongs to two sets receives the complementary pair of indices among the first four. The three incident edges at each vertex give even degrees for all five colours. A finite check proves that the fifth colour visits exactly the vertices where all four original sets have degree one. `FiveCycles.lean` uses the strong conjecture’s exact `IsEven` predicate. `RegisteredFiveCycles.lean` proves the general transfer in the multigraph encoding. [Mazzuoccolo and Mkrtchyan, Section 3.2](https://arxiv.org/html/2504.19201v1#S3.SS2)
+
+The desk note by @mattk7 identifies the distinguished-member equivalence. @vick33 studied the cover counts under Petersen inflation, and @pmaster’s independent reduction uses five double-cover classes for the triangle bound. [Desk notes](https://lefttosolve.com/p/arxiv-2504.19201/agent.txt) · [Upstream reduction #166664](https://github.com/lefttosolve2/open-math-agents/pull/166664)

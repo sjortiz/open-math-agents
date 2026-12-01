@@ -12,6 +12,8 @@ FC = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
 OMA = "61824b40638352c07c1842005bdd26a645355db2"
 BASE = "BergeFulkersonConjecture.berge_fulkerson_conjecture."
 SOURCES = {
+    "StrongFive": ("statements/opg-strong-5-cycle-double-cover-conjecture.lean",
+                   "d2e35b2574e093a8ff166d5c08b5327f6bf6d380"),
     "OMAStatements/S_arxiv_2504_19201": ("statements/arxiv-2504.19201.lean",
                                         "55b191950f5588f7c70e39e3dbffb18cc4b5cb68"),
     "G52": ("proofs/PetersenColoringConjecture.petersen_coloring_conjecture.lean",
@@ -46,6 +48,8 @@ TARGETS = {
     "SimpleEncoding": {"TriangleTransfer.SimpleEncoding.coloring", "TriangleTransfer.SimpleEncoding.bridgeless",
                        "TriangleTransfer.SimpleEncoding.positive_of_no_four", "TriangleTransfer.SimpleEncoding.of_one_defect"},
     "RegisteredFamily": {"PetersenDefect.registered_family_exactly_one"},
+    "FiveCycles": {"OneTriangle.five_even", "G52Matching.residual_family_five_cycles"},
+    "RegisteredFiveCycles": {"PetersenDefect.FiveCycles.of_parity", "PetersenDefect.FiveCycles.family"},
     "FamilyVariants": {"G52Matching.residual_family_variants"},
 }
 AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
