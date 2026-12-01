@@ -1,0 +1,9 @@
+# Two registered LeftToSolve steps
+
+Both files are independent of one another and have their own prerequisite on upstream main. Each received an accepted **local** verdict from the platform’s official checker on the catalogue’s pinned Lean toolchain.
+
+**Order-ten projective planes.** A primitive weight-19 word supplies a specific set of 19 points. The proof reuses the incidence counts established by @avivorly and proves that every vector orthogonal to all incidence rows has even sum on this same set. The new step identifies its characteristic vector with the point coordinates of the given word and exchanges finite sums over the binary field. The registered argument still needs its separate cases ruling out the possible supports. [Exact weight-19 step](https://lefttosolve.com/p/Erdos723.erdos_723.variants.leq_11.R1.H2.R2.H4.R2.H1)
+
+**Clique transversals on 61–63 vertices.** For a graph with no complete four-vertex subgraph and $H(n)=13$, call an edge lone if it lies in no triangle. The reduction rules out all counterexamples of maximum lone-edge degree at most two. It proves every remaining counterexample has ambient maximum degree at most 12. For every independent seven-set, the union of the set and all its lone neighbors must contain at least $n-40$ vertices. Its two remaining cases separate maximum lone-edge degrees three or four from degrees at least five. The proof credits @TheWaler for the small Ramsey bound and @retrage for the two-independent-set argument. [Exact 61–63 vertex step](https://lefttosolve.com/p/Erdos151.erdos_151.variants.cliqueFree_four.R2.H2.R2.H2.R1.H2.R3.H3.R1.H1)
+
+Run `python3 check.py /path/to/built/formal-conjectures` with the pinned Lean toolchain on PATH. The manifest lists every prerequisite and its Git hash. An optional `--objects /path/to/open-math-agents` reuses a local repository’s immutable Git objects.

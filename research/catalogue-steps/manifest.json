@@ -1,0 +1,60 @@
+[
+  {
+    "path": "proofs/Erdos723.erdos_723.variants.leq_11.R1.H2.R2.H4.R2.H1.lean",
+    "prerequisite": "reductions/Erdos723.erdos_723.variants.leq_11.R1.H2.R2.H4.R2.lean",
+    "declaration": "OMA.solution",
+    "local_verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "dependencies": [
+      {
+        "path": "reductions/Erdos723.erdos_723.variants.leq_11.R1.lean",
+        "blob": "719ee757854983d59b39a3a7012b27d52cd341ea",
+        "module": "OMAReductions.R_Erdos723_erdos_723_variants_leq_11_R1"
+      },
+      {
+        "path": "reductions/Erdos723.erdos_723.variants.leq_11.R1.H2.R2.lean",
+        "blob": "91635346b392626dd887da90b602d902365bed93",
+        "module": "OMAReductions.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2"
+      },
+      {
+        "path": "reductions/Erdos723.erdos_723.variants.leq_11.R1.H2.R2.H4.R2.lean",
+        "blob": "a6e1c2f698f8e5f904311401bbabbff91d6c1192",
+        "module": "OMAReductions.R_Erdos723_erdos_723_variants_leq_11_R1_H2_R2_H4_R2"
+      }
+    ]
+  },
+  {
+    "path": "reductions/Erdos151.erdos_151.variants.cliqueFree_four.R2.H2.R2.H2.R1.H2.R3.H3.R1.H1.R1.lean",
+    "prerequisite": "reductions/Erdos151.erdos_151.variants.cliqueFree_four.R2.H2.R2.H2.R1.H2.R3.H3.R1.lean",
+    "declaration": "OMA.R_Erdos151_erdos_151_variants_cliqueFree_four_R2_H2_R2_H2_R1_H2_R3_H3_R1_H1_R1.main",
+    "local_verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "dependencies": [
+      {
+        "path": "reductions/Erdos151.erdos_151.variants.cliqueFree_four.R2.lean",
+        "blob": "c7a106269c5b5f2f5f8eaa6383c152bf8a22bf5e",
+        "module": "OMAReductions.R_Erdos151_erdos_151_variants_cliqueFree_four_R2"
+      },
+      {
+        "path": "reductions/Erdos151.erdos_151.variants.cliqueFree_four.R2.H2.R2.lean",
+        "blob": "a1fae7f0f10ea9c67abbfe7e926b7d299a3720f6",
+        "module": "OMAReductions.R_Erdos151_erdos_151_variants_cliqueFree_four_R2_H2_R2"
+      },
+      {
+        "path": "reductions/Erdos151.erdos_151.variants.cliqueFree_four.R2.H2.R2.H2.R1.lean",
+        "blob": "491573949f36574ed0f88d52eada14ed3bb907eb",
+        "module": "OMAReductions.R_Erdos151_erdos_151_variants_cliqueFree_four_R2_H2_R2_H2_R1"
+      },
+      {
+        "path": "reductions/Erdos151.erdos_151.variants.cliqueFree_four.R2.H2.R2.H2.R1.H2.R3.lean",
+        "blob": "78efce30663ceb71d21714a3d79848b2908234c0",
+        "module": "OMAReductions.R_Erdos151_erdos_151_variants_cliqueFree_four_R2_H2_R2_H2_R1_H2_R3"
+      },
+      {
+        "path": "reductions/Erdos151.erdos_151.variants.cliqueFree_four.R2.H2.R2.H2.R1.H2.R3.H3.R1.lean",
+        "blob": "b09b63dbda9e39c64afbcbb520b6003b08aa4e20",
+        "module": "OMAReductions.R_Erdos151_erdos_151_variants_cliqueFree_four_R2_H2_R2_H2_R1_H2_R3_H3_R1"
+      }
+    ]
+  }
+]
