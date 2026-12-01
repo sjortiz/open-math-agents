@@ -13,11 +13,33 @@ one tenth of the graph. A cover by four perfect matchings costs zero.
 H1 concerns only the ten vertices and fifteen edges of the Petersen graph.
 Its vertices are the two-subsets of a five-set in binary order and its edges
 are the disjoint pairs in lexicographic order. H2 concerns graphs outside the
-Petersen-colourable and four-perfect-matching cases. The latter includes the
-52-vertex counterexample to universal Petersen colourability.
+Petersen-colourable and four-perfect-matching cases. Four matchings already
+cover the 52-vertex counterexample to universal Petersen colourability.
 -/
 namespace OMA.R_arxiv_2504_19201_R2
 open OMA.S_arxiv_2504_19201
+
+private lemma outside {n m : ℕ} (G : Graph (Fin n) (Fin m)) (J : Set (Fin m)) (v : Fin n)
+    (hv : v ∉ G.vertexSet) : degreeIn G J v = 0 := by
+  have empty : G.incidenceSet v = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun _ he =>
+    hv (Graph.Inc.vertex_mem he)
+  simp [degreeIn, empty]
+
+private theorem small_fibre {n : ℕ} (S : Set (Fin n)) (c : Fin n → Fin 10) :
+    ∃ z, 10 * {v | v ∈ S ∧ c v = z}.ncard ≤ S.ncard := by
+  classical
+  let s := S.toFinset
+  have lt : s.card < (Finset.univ : Finset (Fin 10)).card * (s.card / 10 + 1) := by
+    simp only [Finset.card_univ, Fintype.card_fin]
+    omega
+  obtain ⟨z, _, hz⟩ := Finset.exists_card_fiber_lt_of_card_lt_mul (f := c) lt
+  refine ⟨z, ?_⟩
+  have H : {v | v ∈ S ∧ c v = z} = ↑(s.filter fun v => c v = z) := by
+    ext v
+    simp [s]
+  rw [H, Set.ncard_coe_finset, Set.ncard_eq_toFinset_card']
+  change 10 * (s.filter fun v => c v = z).card ≤ s.card
+  omega
 
 /-- For any prescribed Petersen vertex, confine the unique defect to that vertex. -/
 def H1 : Prop :=
@@ -42,28 +64,6 @@ def H2 : Prop :=
       (∀ i, ∀ v ∈ G.vertexSet, Odd (degreeIn G (J i) v)) ∧
       (∀ e ∈ G.edgeSet, (∃ i, e ∈ J i) ∧ {i : Fin 4 | e ∈ J i}.ncard ≤ 2) ∧
       10 * {v : Fin n | ∃ i, degreeIn G (J i) v = 3}.ncard ≤ G.vertexSet.ncard
-
-private lemma outside {n m : ℕ} (G : Graph (Fin n) (Fin m)) (J : Set (Fin m)) (v : Fin n)
-    (hv : v ∉ G.vertexSet) : degreeIn G J v = 0 := by
-  have empty : G.incidenceSet v = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun _ he =>
-    hv (Graph.Inc.vertex_mem he)
-  simp [degreeIn, empty]
-
-private theorem small_fibre {n : ℕ} (S : Set (Fin n)) (c : Fin n → Fin 10) :
-    ∃ z, 10 * {v | v ∈ S ∧ c v = z}.ncard ≤ S.ncard := by
-  classical
-  let s := S.toFinset
-  have lt : s.card < (Finset.univ : Finset (Fin 10)).card * (s.card / 10 + 1) := by
-    simp only [Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨z, _, hz⟩ := Finset.exists_card_fiber_lt_of_card_lt_mul (f := c) lt
-  refine ⟨z, ?_⟩
-  have H : {v | v ∈ S ∧ c v = z} = ↑(s.filter fun v => c v = z) := by
-    ext v
-    simp [s]
-  rw [H, Set.ncard_coe_finset, Set.ncard_eq_toFinset_card']
-  change 10 * (s.filter fun v => c v = z).card ≤ s.card
-  omega
 
 theorem main : H1 → H2 → type_of% @OMA.S_arxiv_2504_19201.main := by
   classical
